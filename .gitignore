@@ -8,3 +8,4 @@ node_modules
 *.zip
 npm-debug.log
 /.vs
+.DS_Store
