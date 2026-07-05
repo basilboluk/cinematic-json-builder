@@ -1,0 +1,2095 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://json.furtherium.com/docs/schema-prompt-С.json",
+  "title": "Storyboard Prompt Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "scene_intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "file_name": {
+          "type": "string",
+          "description": "production_roll_sceneXX_shotXX_takeXX_date"
+        },
+        "date": {
+          "type": "string",
+          "description": "Scene date (2026-06-30)"
+        },
+        "time": {
+          "type": "string",
+          "description": "Scene local time (18:25)"
+        },
+        "production": {
+          "type": "string",
+          "description": "Episode name"
+        },
+        "mood": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "calm",
+              "heightened_alert",
+              "tense",
+              "chaotic",
+              "procedural",
+              "focused",
+              "urgent",
+              "high_risk"
+            ]
+          }
+        },
+        "panel_function": {
+          "type": "string",
+          "enum": [
+            "establishing_panel",
+            "action_beat",
+            "reaction_beat",
+            "transition_panel",
+            "climax_panel",
+            "resolution_panel"
+          ]
+        },
+        "previous_scene_reference": {
+          "type": "string",
+          "description": "Previous scene/shot id ref"
+        },
+        "next_scene_reference": {
+          "type": "string",
+          "description": "Next scene/shot id ref"
+        },
+        "roll": {
+          "type": "string",
+          "enum": [
+            "flux1-dev",
+            "flux2",
+            "z-image-turbo",
+            "qwen-image",
+            "krea2"
+          ]
+        },
+        "scene": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "scene_number": {
+              "type": "string"
+            },
+            "scene_type": {
+              "type": "string",
+              "enum": [
+                "studio_product_photography",
+                "cinematic_interior",
+                "cinematic_exterior",
+                "tactical_field_setup",
+                "hangar_deck_ops",
+                "bridge_ops",
+                "command_center",
+                "airfield_ops",
+                "maritime_ops",
+                "border_patrol",
+                "night_operation",
+                "in-transit",
+                "maintenance_bay"
+              ]
+            },
+            "composition": {
+              "type": "string",
+              "enum": [
+                "rule_of_thirds",
+                "centered_symmetry",
+                "leading_lines",
+                "diagonal_composition",
+                "layered_depth",
+                "foreground_interruption",
+                "over_the_shoulder",
+                "profile_balance",
+                "hero_shot",
+                "group_blocking",
+                "negative_space"
+              ]
+            },
+            "framing": {
+              "type": "string",
+              "enum": [
+                "wide_shot",
+                "medium_wide",
+                "medium_shot",
+                "medium_close_up",
+                "close_up",
+                "extreme_close_up",
+                "insert_shot"
+              ]
+            },
+            "aspect_ratio": {
+              "type": "string",
+              "enum": [
+                "16:9",
+                "2.39:1",
+                "4:3",
+                "1:1",
+                "9:16"
+              ]
+            },
+            "resolution": {
+              "type": "string",
+              "enum": [
+                "1280x720",
+                "1920x1080",
+                "3840x2160"
+              ]
+            }
+          },
+          "required": [
+            "scene_number",
+            "scene_type",
+            "composition",
+            "framing",
+            "aspect_ratio",
+            "resolution"
+          ]
+        },
+        "shot": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "shot_number": {
+              "type": "string"
+            },
+            "shot_type": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "master_shot",
+                  "establishing_shot",
+                  "coverage_shot",
+                  "insert_shot",
+                  "detail_shot",
+                  "hero_shot",
+                  "action_shot",
+                  "reaction_shot",
+                  "POV_shot",
+                  "over_the_shoulder",
+                  "two_shot",
+                  "three_shot",
+                  "profile_shot"
+                ]
+              }
+            },
+            "shot_size": {
+              "type": "string",
+              "enum": [
+                "extreme_wide",
+                "wide",
+                "medium_wide",
+                "medium",
+                "medium_close",
+                "close",
+                "extreme_close"
+              ]
+            },
+            "lens_intent": {
+              "type": "string",
+              "enum": [
+                "compressed_perspective",
+                "natural_perspective",
+                "exaggerated_depth",
+                "intimate_perspective"
+              ]
+            }
+          },
+          "required": [
+            "shot_number",
+            "shot_type",
+            "shot_size",
+            "lens_intent"
+          ]
+        },
+        "take": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "take_number": {
+              "type": "string"
+            },
+            "take_variant": {
+              "type": "string",
+              "enum": [
+                "clean_take",
+                "alternate_blocking",
+                "alternate_expression",
+                "alternate_pose",
+                "alternate_lighting",
+                "alternate_camera_move",
+                "technical_take"
+              ]
+            }
+          },
+          "required": [
+            "take_number",
+            "take_variant"
+          ]
+        }
+      },
+      "required": [
+        "file_name",
+        "production",
+        "mood",
+        "panel_function",
+        "roll",
+        "scene",
+        "shot",
+        "take"
+      ]
+    },
+
+    "product_line_use_case": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "product_line": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "unmanned_airship_drone_model_M",
+              "unmanned_airship_drone_model_F",
+              "drone_hunter",
+              "tactical_headset"
+            ]
+          }
+        },
+        "product_configuration": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "military_AR_HUD",
+              "firefighter_AR_HUD",
+              "police_AR_HUD",
+              "security_AR_HUD",
+              "EMS_AR_HUD",
+              "drone_launch_station",
+              "three_AESA_stack",
+              "three_HPM_emitters",
+              "high_energy_laser_unit",
+              "aerial_firefighting_module",
+              "air_cargo_module",
+              "rescue_mission_unit",
+              "ASW_package",
+              "CUAS_package"
+            ]
+          }
+        }
+      },
+      "required": [
+        "product_line",
+        "product_configuration"
+      ]
+    },
+
+    "subject_blocking": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "human_subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "primary_subject",
+                "secondary_subject",
+                "background_subject",
+                "object_proxy"
+              ]
+            },
+            "subject_role": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "rifleman",
+                  "squad_leader",
+                  "platoon_leader",
+                  "jtac",
+                  "radio_operator",
+                  "fpv_drone_operator",
+                  "recon_marine",
+                  "force_recon",
+                  "scout_sniper",
+                  "laad_gunner",
+                  "helicopter_crew",
+                  "artillery_crew",
+                  "mortar_crew",
+                  "combat_engineer",
+                  "eod_technician",
+                  "deck_crew",
+                  "coxswain",
+                  "air_traffic_controller",
+                  "firefighter",
+                  "incident_commander",
+                  "law_enforcement_officer",
+                  "federal_agent",
+                  "border_patrol_agent"
+                ]
+              }
+            },
+            "body_armor_state": {
+              "type": "string",
+              "enum": [
+                "no_armor",
+                "soft_armor",
+                "plate_carrier_light",
+                "plate_carrier_full",
+                "additional_side_plates",
+                "ballistic_helmet"
+              ]
+            },
+            "description": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "brief": {
+                  "type": "string",
+                  "description": "Свободное текстовое описание персонажа и его роли; сюда тоже должны попадать LoRA-теговые фразы из binding-полей."
+                },
+                "lora_trigger_phrase_binding": {
+                  "type": "string",
+                  "enum": [
+                    "arhudfm_model_One_basic",
+                    "arhudfm_model_One_kit",
+                    "arhudfm_model_One_ballistic",
+                    "arhudfm_model_One_total_kit",
+                    "arhudfm_model_One_SBCA"
+                  ],
+                  "description": "Триггерная фраза LoRA для human_subject; должна появиться в текстовом промпте."
+                },
+                "core_identity_tokens": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "marine_platoon_leader",
+                      "marine_squad_member",
+                      "marine_deck_crew_shooter",
+                      "navy_deck_crew",
+                      "urban_firefighter",
+                      "hotshot_firefighter",
+                      "border_patrol_officer",
+                      "sheriff_deputy",
+                      "federal_agent",
+                      "medical_service"
+                    ]
+                  }
+                },
+                "defining_silhouette": {
+                  "type": "string",
+                  "description": "Описательные токены силуэта персонажа."
+                },
+                "key_differentiators": {
+                  "type": "string",
+                  "description": "Уникальные отличительные признаки персонажа."
+                },
+                "headwear": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "helmet",
+                      "headset_arhudfm_model_One_type",
+                      "cap",
+                      "headset_with_boom_mic",
+                      "flight_helmet",
+                      "tactical_cap",
+                      "bare_head",
+                      "hood",
+                      "balaclava",
+                      "goggles",
+                      "night_vision_goggles",
+                      "earmuffs"
+                    ]
+                  }
+                },
+                "face_type": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "clean_shaven",
+                      "stubbled",
+                      "bearded",
+                      "masked",
+                      "visored",
+                      "visible_face",
+                      "partial_face",
+                      "obscured_face"
+                    ]
+                  }
+                },
+                "wardrobe": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "flight_suit",
+                      "tactical_uniform",
+                      "combat_shirt",
+                      "mechanic_coveralls",
+                      "naval_workwear",
+                      "special_operations_kit",
+                      "high_vis_deck_gear",
+                      "maintenance_uniform",
+                      "civilian_technical_wear"
+                    ]
+                  }
+                },
+                "wardrobe_material": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "cotton",
+                      "ripstop_nylon",
+                      "cordura",
+                      "nomex",
+                      "kevlar_blend",
+                      "wool_blend",
+                      "softshell",
+                      "hardshell",
+                      "leather",
+                      "synthetic_blend"
+                    ]
+                  }
+                },
+                "wardrobe_wear_state": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "brand_new",
+                      "lightly_worn",
+                      "field_worn",
+                      "heavily_worn",
+                      "stained",
+                      "patched",
+                      "scorched",
+                      "weathered"
+                    ]
+                  }
+                },
+                "wardrobe_insignia": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "usmc",
+                      "us_navy",
+                      "us_air_force",
+                      "us_army",
+                      "uscg",
+                      "cbp",
+                      "police",
+                      "fbi",
+                      "dea",
+                      "atf",
+                      "fire_department",
+                      "joint_task_force",
+                      "special_operations"
+                    ]
+                  }
+                },
+                "utility_loadout": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "light_load",
+                      "standard_combat_load",
+                      "heavy_combat_load",
+                      "recon_kit",
+                      "breacher_kit",
+                      "medic_kit",
+                      "sniper_kit",
+                      "aviator_kit",
+                      "deck_crew_kit",
+                      "eod_kit",
+                      "comms_specialist_kit"
+                    ]
+                  }
+                },
+                "upper_body": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "plate_carrier",
+                      "chest_rig",
+                      "harness",
+                      "jacket",
+                      "flight_vest",
+                      "radio_harness",
+                      "utility_vest"
+                    ]
+                  }
+                },
+                "chest": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "call_sign_patch",
+                      "rank_insignia",
+                      "name_tape",
+                      "unit_patch",
+                      "gps_pouch",
+                      "admin_pouch",
+                      "radio_handset",
+                      "cables",
+                      "sling"
+                    ]
+                  }
+                },
+                "back_or_behind": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "hydration_pack",
+                      "comms_pack",
+                      "antenna_array",
+                      "cable_routing",
+                      "backpack",
+                      "mission_pack",
+                      "tool_roll"
+                    ]
+                  }
+                },
+                "hands": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "gloves",
+                      "bare_hands",
+                      "flight_gloves",
+                      "mechanic_gloves",
+                      "watch",
+                      "wrist_comms",
+                      "tactical_gloves"
+                    ]
+                  }
+                },
+                "legs": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "cargo_trousers",
+                      "flight_pants",
+                      "kneepads",
+                      "deck_trousers",
+                      "boots",
+                      "harness_straps"
+                    ]
+                  }
+                },
+                "held_object": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "tablet",
+                      "binoculars",
+                      "radio",
+                      "weapon",
+                      "flashlight",
+                      "map",
+                      "tool",
+                      "headset",
+                      "controller",
+                      "clipboard",
+                      "wrench"
+                    ]
+                  }
+                },
+                "primary_texture_color_scheme": {
+                  "type": "string",
+                  "enum": [
+                    "MCCUU_MARPAT_woodland_pattern_camouflage",
+                    "MCCUU_MARPAT_desert_pattern_camouflage",
+                    "NWU_III_AOR_II_pattern_camouflage",
+                    "NWU_II_AOR_I_pattern_camouflage",
+                    "OCP_ACU_Scorpion_W2_woodland_pattern_camouflage",
+                    "OCP_ACU_Scorpion_W2_desert_pattern_camouflage",
+                    "A2CU_arctic_pattern_camouflage",
+                    "Flecktarn_pattern_camouflage",
+                    "MultiTarn_pattern_camouflage",
+                    "Tropentarn_desert_pattern_camouflage",
+                    "CCE_pattern_camouflage",
+                    "CCE_blends_pattern_camouflage",
+                    "M05_woodland_digital_pattern_camouflage",
+                    "M05_snowspot_pattern_camouflage",
+                    "M05_desert_pattern_camouflage",
+                    "MTP_Multi-Terrain_forest_pattern_camouflage",
+                    "MTP_Multi-Terrain_desert_hybrid_pattern_camouflage",
+                    "IDF_solid_color_olive_drab_army",
+                    "IDF_solid_color_blue_navy",
+                    "IDF_solid_color_air_force",
+                    "Multicam_pattern_camouflage",
+                    "dark_navy_blue_color",
+                    "black_police_uniform_color",
+                    "sheriff_uniform_color",
+                    "light_gray_color",
+                    "light_blue_medical_uniform_color",
+                    "light_green_medical_uniform_color",
+                    "yellow_and_dark_pink_emergency_uniform_color"
+                  ]
+                },
+                "pose": {
+                  "type": "string",
+                  "enum": [
+                    "standing_at_ease",
+                    "alert_stance",
+                    "crouched",
+                    "kneeling",
+                    "seated",
+                    "braced",
+                    "leaning",
+                    "walking",
+                    "running",
+                    "operating",
+                    "pointing",
+                    "scanning"
+                  ]
+                },
+                "gaze": {
+                  "type": "string",
+                  "enum": [
+                    "direct_to_camera",
+                    "off_camera_left",
+                    "off_camera_right",
+                    "upward_glance",
+                    "downward_focus",
+                    "watchful_scan",
+                    "fixed_on_subject",
+                    "through_optics"
+                  ]
+                },
+                "interaction": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "holding",
+                      "adjusting",
+                      "inspecting",
+                      "operating",
+                      "carrying",
+                      "supporting",
+                      "gesturing_toward",
+                      "communicating_with"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "brief"
+              ]
+            },
+            "lighting_interaction": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "soft_shadows",
+                  "hard_shadows",
+                  "specular_highlights",
+                  "rim_highlights",
+                  "subsurface_scattering",
+                  "occlusion",
+                  "reflections",
+                  "bounced_light",
+                  "glossy",
+                  "rim_edges",
+                  "silhouette",
+                  "backlit_edges"
+                ]
+              }
+            },
+            "position": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "screen_position": {
+                  "type": "string",
+                  "enum": [
+                    "left_lower",
+                    "left",
+                    "left_upper",
+                    "center_lower",
+                    "center",
+                    "center_upper",
+                    "right_upper",
+                    "right",
+                    "right_lower"
+                  ]
+                },
+                "depth_plane": {
+                  "type": "string",
+                  "enum": [
+                    "foreground",
+                    "midground",
+                    "background"
+                  ]
+                },
+                "cropping": {
+                  "type": "string",
+                  "enum": [
+                    "full_body",
+                    "three_quarter",
+                    "half_body",
+                    "quarter_body",
+                    "face_only",
+                    "head_only",
+                    "eyes_only"
+                  ]
+                },
+                "rotation": {
+                  "type": "string",
+                  "enum": [
+                    "0deg",
+                    "slight_left",
+                    "slight_right",
+                    "profile_left",
+                    "profile_right",
+                    "back_three_quarter_left",
+                    "back_three_quarter_right"
+                  ]
+                }
+              },
+              "required": [
+                "screen_position",
+                "depth_plane",
+                "cropping",
+                "rotation"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "subject_role",
+            "body_armor_state",
+            "description",
+            "position"
+          ]
+        },
+
+        "non_human_subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "type": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "primary_object",
+                  "secondary_object",
+                  "aircraft",
+                  "prop",
+                  "vehicle",
+                  "device",
+                  "environment_asset"
+                ]
+              }
+            },
+            "subject_role": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "military",
+                  "firefighting",
+                  "C5ISR",
+                  "C2_relay",
+                  "rescue",
+                  "C-UAS",
+                  "ASW"
+                ]
+              }
+            },
+            "description": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "brief": {
+                  "type": "string",
+                  "description": "Свободное текстовое описание объекта; сюда включаются лексические LoRA-теги для модели."
+                },
+                "lora_trigger_phrase_binding": {
+                  "type": "string",
+                  "enum": [
+                    "unmanned_airship_drone_model_M",
+                    "unmanned_airship_drone_model_F",
+                    "drone_hunter",
+                    "drone_Lyutiy",
+                    "drone_Hermes"
+                  ],
+                  "description": "Триггерная фраза LoRA для non_human_subject (платформы); должна появиться в текстовом промпте."
+                },
+                "canonical_object_identity": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "tactical_airship_platform",
+                      "lighter_then_air_class_aircraft",
+                      "rigid-wing_unmanned_aircraft",
+                      "rotor-type_unmanned_aircraft",
+                      "unmanned_aerial_vehicle",
+                      "unmanned_surface_vehicle",
+                      "unmanned_land_vehicle",
+                      "jet_fighter",
+                      "helicopter",
+                      "combat_light_armored_vehicle",
+                      "heavy_armored_vehicle"
+                    ]
+                  }
+                },
+                "key_visual_markers": {
+                  "type": "string",
+                  "description": "Ключевые визуальные признаки объекта."
+                },
+                "reference_objects": {
+                  "type": "string",
+                  "description": "Перечень референсных объектов вокруг, задающих масштаб/контекст."
+                },
+                "configuration": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "assembled",
+                      "disassembled",
+                      "deployed",
+                      "folded",
+                      "stowed",
+                      "powered_on",
+                      "powered_off",
+                      "loaded",
+                      "unloaded",
+                      "open",
+                      "closed",
+                      "damaged",
+                      "clean",
+                      "field_modified"
+                    ]
+                  }
+                },
+                "payload_configuration": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "airborne_carrier_drone_launch_payload",
+                      "airborne_firefighting_payload",
+                      "air_cargo_payload",
+                      "aesa_radar_payload",
+                      "high_energy_laser_payload",
+                      "high_performance_microwave_payload",
+                      "anti_submarine_warfare_package",
+                      "eo_ir_turret_payload",
+                      "sigint_suite",
+                      "loudspeaker_system",
+                      "spotlight_system",
+                      "rescue_gear",
+                      "relay_comm_package"
+                    ]
+                  }
+                },
+                "payload_lora_trigger_phrase_binding": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "ACSG_emals_catapult",
+                      "ACSG_arresting_gate",
+                      "AESA_model_M",
+                      "HPM_model_M",
+                      "HEL_model_M",
+                      "airship_drone_model_M_balloon_envelope",
+                      "airship_drone_model_F_balloon_envelope",
+                      "airship_drone_propeller_engine_group",
+                      "airship_drone_gondola",
+                      "VTOL_drone_launch_pad",
+                      "single_airship_drone_propeller_engine",
+                      "ACSG_emals_catapult_trolley"
+                    ]
+                  },
+                  "description": "LoRA-триггерные фразы для модулей payload; должны появиться в текстовом промпте."
+                },
+                "payload_details": {
+                  "type": "string",
+                  "description": "Текстовое описание деталей payload."
+                },
+                "payload_states": {
+                  "type": "string",
+                  "description": "Текстовое описание состояний payload."
+                },
+                "payload_notes": {
+                  "type": "string",
+                  "description": "Дополнительные заметки по payload."
+                },
+                "operational_mode": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "surveillance",
+                      "target_tracking",
+                      "perimeter_patrol",
+                      "airspace_monitoring",
+                      "fire_mapping",
+                      "fire_containment_rigid_coupling",
+                      "fire_suppression_run",
+                      "search_and_rescue",
+                      "evacuation_support",
+                      "logistics_resupply",
+                      "command_and_control_relay"
+                    ]
+                  }
+                },
+                "link_status": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "line_of_sight",
+                      "beyond_line_of_sight",
+                      "satellite_link",
+                      "relay_link",
+                      "degraded_link",
+                      "lost_link"
+                    ]
+                  }
+                },
+                "interface_state": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "hud_off",
+                      "hud_minimal",
+                      "hud_tactical_overlay",
+                      "hud_full_mission_data",
+                      "hud_alert_state"
+                    ]
+                  }
+                },
+                "audio_state": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "silent",
+                      "radio_chatter",
+                      "alarm_tones",
+                      "mission_briefing"
+                    ]
+                  }
+                },
+                "mounting": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "helmet_mounted",
+                      "headband_mounted",
+                      "integrated_in_helmet",
+                      "standalone",
+                      "few_units_integrated"
+                    ]
+                  }
+                },
+                "orientation": {
+                  "type": "string",
+                  "enum": [
+                    "front_view",
+                    "side_view",
+                    "rear_view",
+                    "top_down",
+                    "three_quarter_front",
+                    "three_quarter_rear",
+                    "left_profile",
+                    "right_profile"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "idle",
+                    "active",
+                    "in_motion",
+                    "docked",
+                    "airborne",
+                    "landed",
+                    "parked",
+                    "mounted",
+                    "suspended",
+                    "tethered",
+                    "operational",
+                    "non_operational"
+                  ]
+                },
+                "texture": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "color": {
+                      "type": "array",
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "default",
+                          "desert_tactical_primary_color",
+                          "light_gray_and_light_blue_camouflage_pattern",
+                          "light_gray_and_light_blue",
+                          "yellow_and_dark_pink",
+                          "semi-transparent_light_gray",
+                          "solid_black_and_red_element"
+                        ]
+                      }
+                    },
+                    "paint": {
+                      "type": "array",
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "matte",
+                          "gloss",
+                          "satin",
+                          "anodized",
+                          "painted",
+                          "weathered",
+                          "corrosion-resistant",
+                          "camouflage",
+                          "non-reflective"
+                        ]
+                      }
+                    },
+                    "markings": {
+                      "type": "array",
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "serial_number",
+                          "labels",
+                          "unit_markings"
+                        ]
+                      }
+                    },
+                    "surface": {
+                      "type": "array",
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "smooth",
+                          "brushed",
+                          "ribbed",
+                          "panelled",
+                          "composite",
+                          "textile",
+                          "rubberized",
+                          "metallic"
+                        ]
+                      }
+                    },
+                    "roughness": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high"
+                      ]
+                    },
+                    "dust": {
+                      "type": "array",
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "light_dust",
+                          "heavy_dust"
+                        ]
+                      }
+                    },
+                    "dirt": {
+                      "type": "array",
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "light_grime",
+                          "mud_stains",
+                          "salt_residue",
+                          "grease_stains"
+                        ]
+                      }
+                    },
+                    "scratches": {
+                      "type": "array",
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "minor_wear",
+                          "scuffed_edges",
+                          "chipped_paint",
+                          "abrasion_marks"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "brief"
+              ]
+            },
+            "lighting_interaction": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "soft_shadows",
+                  "hard_shadows",
+                  "specular_highlights",
+                  "rim_highlights",
+                  "subsurface_scattering",
+                  "occlusion",
+                  "reflections",
+                  "bounced_light",
+                  "glossy",
+                  "rim_edges",
+                  "silhouette",
+                  "backlit_edges"
+                ]
+              }
+            },
+            "position": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "screen_position": {
+                  "type": "string",
+                  "enum": [
+                    "left_lower",
+                    "left",
+                    "left_upper",
+                    "center_lower",
+                    "center",
+                    "center_upper",
+                    "right_upper",
+                    "right",
+                    "right_lower"
+                  ]
+                },
+                "depth_plane": {
+                  "type": "string",
+                  "enum": [
+                    "foreground",
+                    "midground",
+                    "background"
+                  ]
+                },
+                "scale": {
+                  "type": "number"
+                },
+                "cropping": {
+                  "type": "string",
+                  "enum": [
+                    "full_object",
+                    "partial_object",
+                    "detailed_insert",
+                    "edge_crop"
+                  ]
+                },
+                "rotation": {
+                  "type": "string",
+                  "enum": [
+                    "0deg",
+                    "slight_left",
+                    "slight_right",
+                    "profile_left",
+                    "profile_right",
+                    "back_three_quarter_left",
+                    "back_three_quarter_right"
+                  ]
+                }
+              },
+              "required": [
+                "screen_position",
+                "depth_plane",
+                "cropping",
+                "rotation"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "subject_role",
+            "description",
+            "position"
+          ]
+        },
+        "blocking": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id_list": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "blocking_interaction": {
+              "type": "string",
+              "enum": [
+                "solo",
+                "pair_interaction",
+                "team_cluster",
+                "line_formation",
+                "column_formation",
+                "staggered_formation",
+                "perimeter",
+                "stack_on_entry",
+                "fire_line",
+                "rescue_line"
+              ]
+            }
+          },
+          "required": [
+            "id_list",
+            "blocking_interaction"
+          ]
+        },
+        "action": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id_list": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": {
+              "type": "string"
+            },
+            "state": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "static",
+                  "subtle_motion",
+                  "active_motion",
+                  "tactical_pause",
+                  "inspection",
+                  "launch_preparation",
+                  "maintenance",
+                  "patrol",
+                  "surveillance",
+                  "communication",
+                  "assembly",
+                  "disassembly",
+                  "transit",
+                  "engagement",
+                  "fire_suppression",
+                  "rescue_extraction",
+                  "casualty_care",
+                  "cordon_and_control"
+                ]
+              }
+            },
+            "movement_direction": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "left_to_right",
+                  "right_to_left",
+                  "toward_camera",
+                  "away_from_camera",
+                  "upward",
+                  "downward",
+                  "circular",
+                  "diagonal",
+                  "orbiting_target",
+                  "zigzag",
+                  "holding_position",
+                  "none"
+                ]
+              }
+            }
+          },
+          "required": [
+            "id_list",
+            "description",
+            "state",
+            "movement_direction"
+          ]
+        }
+      },
+      "required": [
+        "human_subject",
+        "non_human_subject",
+        "blocking",
+        "action"
+      ]
+    },
+
+    "camera_grammar": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "camera_view_position": {
+          "type": "string",
+          "enum": [
+            "full_front",
+            "quarter_turn_right",
+            "profile_right",
+            "three_quarter_front_right",
+            "back_to_camera",
+            "three_quarter_front_left",
+            "profile_left",
+            "quarter_turn_left"
+          ]
+        },
+        "camera_angle": {
+          "type": "string",
+          "enum": [
+            "eye_level",
+            "high_angle",
+            "low_angle",
+            "bird_eye",
+            "worm_eye",
+            "dutch_angle"
+          ]
+        },
+        "camera_distance_m": {
+          "type": "number"
+        },
+        "camera_azimuth_deg": {
+          "type": "number"
+        },
+        "camera_inclination_deg": {
+          "type": "number"
+        },
+        "camera_twist_deg": {
+          "type": "number"
+        },
+        "camera_pivot": {
+          "type": "string",
+          "enum": [
+            "object_center",
+            "face_center",
+            "chest_center",
+            "action_point",
+            "product_center"
+          ]
+        },
+        "focal_length": {
+          "type": "string",
+          "enum": [
+            "18mm",
+            "24mm",
+            "35mm",
+            "50mm",
+            "85mm",
+            "105mm",
+            "135mm",
+            "200mm"
+          ]
+        },
+        "lens_objective": {
+          "type": "string",
+          "enum": [
+            "portrait",
+            "zoom",
+            "anamorphic",
+            "macro",
+            "aspherical_lens",
+            "telephoto",
+            "wide_angle",
+            "fisheye",
+            "tilt_shift",
+            "probe_lens",
+            "vintage_lens"
+          ]
+        },
+        "sensor_look": {
+          "type": "string",
+          "enum": [
+            "digital_sharp",
+            "cinematic_grain",
+            "vintage_film",
+            "large_format",
+            "super_35",
+            "technicolor",
+            "black_and_white",
+            "bleach_bypass",
+            "low_light_clean",
+            "vhs_lofi",
+            "infrared"
+          ]
+        },
+        "iso": {
+          "type": "string",
+          "enum": [
+            "100",
+            "200",
+            "300",
+            "400",
+            "600",
+            "800",
+            "1000",
+            "1200",
+            "1400",
+            "1600",
+            "1800",
+            "2400",
+            "2800",
+            "3200",
+            "3600",
+            "4000",
+            "4600",
+            "5200",
+            "6400",
+            "7600",
+            "8800",
+            "9000",
+            "10000",
+            "12000",
+            "14000",
+            "16000",
+            "18000"
+          ]
+        },
+        "iris": {
+          "type": "string",
+          "enum": [
+            "f/0.9",
+            "f/1.0",
+            "f/1.2",
+            "f/1.4",
+            "f/1.8",
+            "f/2.0",
+            "f/2.4",
+            "f/2.8",
+            "f/3.6",
+            "f/4",
+            "f/4.8",
+            "f/5.6",
+            "f/8",
+            "f/11",
+            "f/15",
+            "f/18",
+            "f/22"
+          ]
+        },
+        "dof": {
+          "type": "string",
+          "enum": [
+            "shallow",
+            "medium",
+            "deep"
+          ]
+        },
+        "camera_movement_type": {
+          "type": "string",
+          "enum": [
+            "locked_off",
+            "dolly_in",
+            "dolly_out",
+            "pan_left",
+            "pan_right",
+            "tilt_up",
+            "tilt_down",
+            "push_in",
+            "pull_out",
+            "truck_left",
+            "truck_right",
+            "pedestal_up",
+            "pedestal_down",
+            "orbit",
+            "handheld",
+            "gimbal",
+            "crane",
+            "slider",
+            "parallax_move"
+          ]
+        },
+        "sequence_frame_point": {
+          "type": "string",
+          "enum": [
+            "opening",
+            "mid_sequence",
+            "closing",
+            "cutaway"
+          ]
+        },
+        "focus_behavior": {
+          "type": "string",
+          "enum": [
+            "static_focus",
+            "rack_focus",
+            "follow_focus"
+          ]
+        },
+        "shutter_feel": {
+          "type": "string",
+          "enum": [
+            "crisp_motion",
+            "slight_motion_blur",
+            "strong_motion_blur"
+          ]
+        },
+        "frame_rate_feel": {
+          "type": "string",
+          "enum": [
+            "cinematic_24fps",
+            "video_30fps",
+            "smooth_60fps"
+          ]
+        },
+        "stabilization_style": {
+          "type": "string",
+          "enum": [
+            "highly_stabilized",
+            "moderately_stabilized",
+            "raw_handheld"
+          ]
+        }
+      },
+      "required": [
+        "camera_view_position",
+        "camera_angle",
+        "focal_length",
+        "lens_objective",
+        "sensor_look",
+        "iso",
+        "iris",
+        "dof"
+      ]
+    },
+
+    "lighting_grammar": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "main": {
+          "type": "string",
+          "enum": [
+            "daylight",
+            "soft_sunlight",
+            "hard_sunlight",
+            "key_light_softbox_left_45deg",
+            "key_light_softbox_right_45deg",
+            "top_light",
+            "three_point_key_light",
+            "practicals",
+            "sunset_key",
+            "moonlight_simulation"
+          ]
+        },
+        "time_of_day": {
+          "type": "string",
+          "enum": [
+            "golden_hour",
+            "blue_hour",
+            "noon",
+            "overcast_day",
+            "dusk",
+            "night",
+            "pre_dawn"
+          ]
+        },
+        "weather": {
+          "type": "string",
+          "enum": [
+            "clear",
+            "overcast",
+            "rainy",
+            "snowing",
+            "misty",
+            "smoky",
+            "hazy"
+          ]
+        },
+        "fill": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "intensity": {
+              "type": "string",
+              "enum": [
+                "none",
+                "subtle",
+                "moderate",
+                "strong"
+              ]
+            },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "from_camera",
+                "from_left",
+                "from_right",
+                "from_above",
+                "from_below"
+              ]
+            },
+            "color_temperature": {
+              "type": "string",
+              "enum": [
+                "3200K",
+                "4300K",
+                "5600K",
+                "6500K"
+              ]
+            }
+          }
+        },
+        "ambient": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "intensity": {
+              "type": "string",
+              "enum": [
+                "low_ambient",
+                "medium_ambient",
+                "moderate",
+                "high_ambient"
+              ]
+            },
+            "color_temperature": {
+              "type": "string",
+              "enum": [
+                "3200K",
+                "4300K",
+                "5600K",
+                "6500K"
+              ]
+            }
+          }
+        },
+        "motivated_sources": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "headlights",
+              "window_light",
+              "spotlights",
+              "deck_lights",
+              "console_glow",
+              "fire_glow",
+              "emergency_beacons",
+              "street_lamps",
+              "sun",
+              "moon"
+            ]
+          }
+        },
+        "highlights": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "specular_on_metal",
+              "specular_on_glass",
+              "rim_on_edges",
+              "glow_on_indicators",
+              "reflection_on_water"
+            ]
+          }
+        },
+        "shadows": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "soft_character_shadows",
+              "hard_character_shadows",
+              "vehicle_shadows",
+              "environment_occlusion",
+              "high_contrast_shadows"
+            ]
+          }
+        },
+        "effects": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "clean_air",
+              "light_smoke",
+              "heavy_smoke",
+              "dust",
+              "fog",
+              "fire",
+              "sparks",
+              "rain",
+              "snow",
+              "ember_particles",
+              "lens_flares",
+              "bloom"
+            ]
+          }
+        }
+      },
+      "required": [
+        "main",
+        "ambient"
+      ]
+    },
+
+    "background": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "location_type": {
+          "type": "string",
+          "enum": [
+            "airfield",
+            "flight_deck",
+            "ship_deck",
+            "hangar",
+            "bridge",
+            "command_center",
+            "urban_street",
+            "forest",
+            "forest_edge",
+            "burnt_forest",
+            "wildfire_perimeter",
+            "wildland",
+            "mountainous",
+            "coastal",
+            "border_crossing",
+            "border_zone",
+            "industrial_facility",
+            "warehouse",
+            "interior_room",
+            "training_range",
+            "maintenance_bay",
+            "vehicle_interior",
+            "desert_outpost",
+            "residential_area",
+            "industrial_fire_site",
+            "disaster_zone",
+            "harbor",
+            "port_facility"
+          ]
+        },
+        "environment_state": {
+          "type": "string",
+          "enum": [
+            "calm",
+            "operational_busy",
+            "post_event_damage",
+            "under_construction",
+            "evacuation_in_progress"
+          ]
+        },
+        "environment": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "vehicles_present",
+              "aircraft_present",
+              "ships_present",
+              "civilian_population",
+              "emergency_vehicles",
+              "smoke_plumes",
+              "fire_zones",
+              "damaged_infrastructure",
+              "intact_infrastructure",
+              "temporary_structures",
+              "lighting_installations",
+              "clean_studio",
+              "operational_environment",
+              "military_base_environment",
+              "airbase_environment",
+              "field_environment",
+              "maritime_environment",
+              "airborne_environment",
+              "low_light_interior"
+            ]
+          }
+        },
+        "details": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "runway_markings",
+              "deck_markings",
+              "control_tower",
+              "radar_masts",
+              "communication_antennas",
+              "hangar_doors",
+              "shipping_containers",
+              "barriers",
+              "fencing",
+              "Hesco_barrier",
+              "signage",
+              "cables"
+            ]
+          }
+        },
+        "notice": {
+          "type": "string"
+        }        
+      },
+      "required": [
+        "location_type"
+      ]
+    },
+
+    "art_direction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "color_grading": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reference": {
+              "type": "string"
+            },
+            "palette": {
+              "type": "string",
+              "enum": [
+                "neutral_realistic",
+                "high_contrast",
+                "cinematic_teal_orange",
+                "desaturated",
+                "warm",
+                "cool"
+              ]
+            },
+            "contrast": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            "saturation": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            "tone": {
+              "type": "string",
+              "enum": [
+                "neutral",
+                "gritty",
+                "polished",
+                "dramatic",
+                "heroic",
+                "realistic",
+                "clinical",
+                "restrained"
+              ]
+            }
+          },
+          "required": [
+            "palette",
+            "contrast",
+            "saturation",
+            "tone"
+          ]
+        },
+        "style": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "artistic": {
+              "type": "string",
+              "enum": [
+                "hyper_realistic_product_photo",
+                "cinematic_still",
+                "editorial_photography",
+                "documentary_style",
+                "military_commercial",
+                "premium_tech_advertising",
+                "tactile_hardware_showcase"
+              ]
+            },
+            "quality": {
+              "type": "string",
+              "enum": [
+                "preview",
+                "production",
+                "final_promo"
+              ]
+            },
+            "effects": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "high_dynamic_range",
+                  "subtle_lens_flare",
+                  "anamorphic_bokeh",
+                  "atmospheric_haze",
+                  "volumetric_light",
+                  "film_grain",
+                  "sharp_microcontrast",
+                  "chromatic_aberration",
+                  "vignette"
+                ]
+              }
+            }                            
+          },
+          "required": [
+            "artistic",
+            "quality"
+          ]
+        }
+      }
+    },
+
+    "render_constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model_parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cfg_scale": {
+              "type": "number"
+            },
+            "steps": {
+              "type": "integer"
+            },
+            "seed": {
+              "type": "integer"
+            },
+            "sampler": {
+              "type": "string"
+            },
+            "precision": {
+              "type": "string",
+              "enum": [
+                "fp32",
+                "fp16",
+                "bf16",
+                "fp8",
+                "int8",
+                "nf4",
+                "fp4",
+                "gguf"
+              ]
+            }
+          },
+          "required": [
+            "cfg_scale",
+            "steps",
+            "seed"
+          ]
+        }
+      },
+      "required": [
+        "model_parameters"
+      ]
+    }
+  },
+  "required": [
+    "scene_intent",
+    "product_line_use_case",
+    "subject_blocking",
+    "camera_grammar",
+    "lighting_grammar",
+    "background",
+    "art_direction",
+    "render_constraints"
+  ]
+}

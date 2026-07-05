@@ -1,0 +1,2660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Cinematic Prompt Builder – vanilla-jsoneditor</title>
+  <link rel="stylesheet" href="/vanilla-jsoneditor/vanilla-jsoneditor.min.css" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 8px 12px;
+      border-bottom: 1px solid #ddd;
+      background: #f8f8f8;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+    #left-pane {
+      flex: 2;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #ddd;
+    }
+    #jsoneditor {
+      flex: 1;
+      min-height: 0;
+    }
+    #form-panel {
+      padding: 8px 12px;
+      border-top: 1px solid #ddd;
+      background: #fafafa;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      align-items: flex-start;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    #right-pane {
+      flex: 1;
+      min-width: 0;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+    }
+    #output-json {
+      flex: 1;
+      width: 100%;
+      resize: none;
+      font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 180px;
+      max-width: 260px;
+      font-size: 12px;
+    }
+    .field-group label {
+      margin-bottom: 2px;
+    }
+    .field-group input,
+    .field-group select,
+    .field-group textarea {
+      font-size: 12px;
+      padding: 3px 5px;
+    }
+    button {
+      padding: 4px 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    select,
+    input[type="text"],
+    input[type="number"] {
+      padding: 3px 6px;
+      font-size: 13px;
+    }
+    #status {
+      font-size: 12px;
+      color: #555;
+      margin-left: auto;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="toolbar-row">
+    <span>Schema:</span>
+    <select id="schema-select">
+      <option value="">— select schema —</option>
+      <option value="schemas/schema-prompt-C.json">Schema Prompt C</option>
+    </select>
+    <button id="btn-load-schema">Load schema</button>
+
+    <button id="btn-load-json">Load JSON (file)</button>
+    <button id="btn-export-json">Export JSON</button>
+
+    <span>File name:</span>
+    <input id="download-filename" type="text" value="scene_prompt.json" size="32" />
+    <button id="btn-download-json">Download JSON</button>
+
+    <span id="status"></span>
+  </div>
+</header>
+
+<main>
+  <div id="left-pane">
+    <div id="jsoneditor"></div>
+
+    <!-- LOWER LEFT: FORM PANEL -->
+    <div id="form-panel">
+      <!-- scene_intent -->
+      <div class="field-group">
+        <label for="f-file-name">scene_intent.file_name</label>
+        <input id="f-file-name" type="text" placeholder="production_roll_sceneXX_shotXX_takeXX_date" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-production">scene_intent.production</label>
+        <input id="f-production" type="text" placeholder="Episode name" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-mood">scene_intent.mood (multi)</label>
+        <select id="f-mood" multiple size="4">
+          <option value="calm">calm</option>
+          <option value="heightened_alert">heightened_alert</option>
+          <option value="tense">tense</option>
+          <option value="chaotic">chaotic</option>
+          <option value="procedural">procedural</option>
+          <option value="focused">focused</option>
+          <option value="urgent">urgent</option>
+          <option value="high_risk">high_risk</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-panel-function">scene_intent.panel_function</label>
+        <select id="f-panel-function">
+          <option value="">—</option>
+          <option value="establishing_panel">establishing_panel</option>
+          <option value="action_beat">action_beat</option>
+          <option value="reaction_beat">reaction_beat</option>
+          <option value="transition_panel">transition_panel</option>
+          <option value="climax_panel">climax_panel</option>
+          <option value="resolution_panel">resolution_panel</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-prev-scene">scene_intent.previous_scene_reference</label>
+        <input id="f-prev-scene" type="text" placeholder="sceneXX_shotYY" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-next-scene">scene_intent.next_scene_reference</label>
+        <input id="f-next-scene" type="text" placeholder="sceneXX_shotZZ" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-roll">scene_intent.roll</label>
+        <select id="f-roll">
+          <option value="">—</option>
+          <option value="flux1-dev">flux1-dev</option>
+          <option value="flux2">flux2</option>
+          <option value="z-image-turbo">z-image-turbo</option>
+          <option value="qwen-image">qwen-image</option>
+          <option value="krea2">krea2</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-scene-number">scene_intent.scene.scene_number</label>
+        <input id="f-scene-number" type="text" placeholder="001" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-scene-type">scene_intent.scene.scene_type</label>
+        <select id="f-scene-type">
+          <option value="">—</option>
+          <option value="studio_product_photography">studio_product_photography</option>
+          <option value="cinematic_interior">cinematic_interior</option>
+          <option value="cinematic_exterior">cinematic_exterior</option>
+          <option value="tactical_field_setup">tactical_field_setup</option>
+          <option value="hangar_deck_ops">hangar_deck_ops</option>
+          <option value="bridge_ops">bridge_ops</option>
+          <option value="command_center">command_center</option>
+          <option value="airfield_ops">airfield_ops</option>
+          <option value="maritime_ops">maritime_ops</option>
+          <option value="border_patrol">border_patrol</option>
+          <option value="night_operation">night_operation</option>
+          <option value="in-transit">in-transit</option>
+          <option value="maintenance_bay">maintenance_bay</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-composition">scene_intent.scene.composition</label>
+        <select id="f-composition">
+          <option value="">—</option>
+          <option value="rule_of_thirds">rule_of_thirds</option>
+          <option value="centered_symmetry">centered_symmetry</option>
+          <option value="leading_lines">leading_lines</option>
+          <option value="diagonal_composition">diagonal_composition</option>
+          <option value="layered_depth">layered_depth</option>
+          <option value="foreground_interruption">foreground_interruption</option>
+          <option value="over_the_shoulder">over_the_shoulder</option>
+          <option value="profile_balance">profile_balance</option>
+          <option value="hero_shot">hero_shot</option>
+          <option value="group_blocking">group_blocking</option>
+          <option value="negative_space">negative_space</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-framing">scene_intent.scene.framing</label>
+        <select id="f-framing">
+          <option value="">—</option>
+          <option value="wide_shot">wide_shot</option>
+          <option value="medium_wide">medium_wide</option>
+          <option value="medium_shot">medium_shot</option>
+          <option value="medium_close_up">medium_close_up</option>
+          <option value="close_up">close_up</option>
+          <option value="extreme_close_up">extreme_close_up</option>
+          <option value="insert_shot">insert_shot</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-aspect-ratio">scene_intent.scene.aspect_ratio</label>
+        <select id="f-aspect-ratio">
+          <option value="">—</option>
+          <option value="16:9">16:9</option>
+          <option value="2.39:1">2.39:1</option>
+          <option value="4:3">4:3</option>
+          <option value="1:1">1:1</option>
+          <option value="9:16">9:16</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-resolution">scene_intent.scene.resolution</label>
+        <select id="f-resolution">
+          <option value="">—</option>
+          <option value="1280x720">1280x720</option>
+          <option value="1920x1080">1920x1080</option>
+          <option value="3840x2160">3840x2160</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-shot-number">scene_intent.shot.shot_number</label>
+        <input id="f-shot-number" type="text" placeholder="001" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-shot-type">scene_intent.shot.shot_type (multi)</label>
+        <select id="f-shot-type" multiple size="5">
+          <option value="master_shot">master_shot</option>
+          <option value="establishing_shot">establishing_shot</option>
+          <option value="coverage_shot">coverage_shot</option>
+          <option value="insert_shot">insert_shot</option>
+          <option value="detail_shot">detail_shot</option>
+          <option value="hero_shot">hero_shot</option>
+          <option value="action_shot">action_shot</option>
+          <option value="reaction_shot">reaction_shot</option>
+          <option value="POV_shot">POV_shot</option>
+          <option value="over_the_shoulder">over_the_shoulder</option>
+          <option value="two_shot">two_shot</option>
+          <option value="three_shot">three_shot</option>
+          <option value="profile_shot">profile_shot</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-shot-size">scene_intent.shot.shot_size</label>
+        <select id="f-shot-size">
+          <option value="">—</option>
+          <option value="extreme_wide">extreme_wide</option>
+          <option value="wide">wide</option>
+          <option value="medium_wide">medium_wide</option>
+          <option value="medium">medium</option>
+          <option value="medium_close">medium_close</option>
+          <option value="close">close</option>
+          <option value="extreme_close">extreme_close</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-lens-intent">scene_intent.shot.lens_intent</label>
+        <select id="f-lens-intent">
+          <option value="">—</option>
+          <option value="compressed_perspective">compressed_perspective</option>
+          <option value="natural_perspective">natural_perspective</option>
+          <option value="exaggerated_depth">exaggerated_depth</option>
+          <option value="intimate_perspective">intimate_perspective</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-take-number">scene_intent.take.take_number</label>
+        <input id="f-take-number" type="text" placeholder="001" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-take-variant">scene_intent.take.take_variant</label>
+        <select id="f-take-variant">
+          <option value="">—</option>
+          <option value="clean_take">clean_take</option>
+          <option value="alternate_blocking">alternate_blocking</option>
+          <option value="alternate_expression">alternate_expression</option>
+          <option value="alternate_pose">alternate_pose</option>
+          <option value="alternate_lighting">alternate_lighting</option>
+          <option value="alternate_camera_move">alternate_camera_move</option>
+          <option value="technical_take">technical_take</option>
+        </select>
+      </div>
+
+      <!-- product_line_use_case -->
+      <div class="field-group">
+        <label for="f-product-line">product_line_use_case.product_line (multi)</label>
+        <select id="f-product-line" multiple size="4">
+          <option value="unmanned_airship_drone_model_M">unmanned_airship_drone_model_M</option>
+          <option value="unmanned_airship_drone_model_F">unmanned_airship_drone_model_F</option>
+          <option value="drone_hunter">drone_hunter</option>
+          <option value="tactical_headset">tactical_headset</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-product-config">product_line_use_case.product_configuration (multi)</label>
+        <select id="f-product-config" multiple size="6">
+          <option value="military_AR_HUD">military_AR_HUD</option>
+          <option value="firefighter_AR_HUD">firefighter_AR_HUD</option>
+          <option value="police_AR_HUD">police_AR_HUD</option>
+          <option value="security_AR_HUD">security_AR_HUD</option>
+          <option value="EMS_AR_HUD">EMS_AR_HUD</option>
+          <option value="drone_launch_station">drone_launch_station</option>
+          <option value="three_AESA_stack">three_AESA_stack</option>
+          <option value="three_HPM_emitters">three_HPM_emitters</option>
+          <option value="high_energy_laser_unit">high_energy_laser_unit</option>
+          <option value="aerial_firefighting_module">aerial_firefighting_module</option>
+          <option value="air_cargo_module">air_cargo_module</option>
+          <option value="rescue_mission_unit">rescue_mission_unit</option>
+          <option value="ASW_package">ASW_package</option>
+          <option value="CUAS_package">CUAS_package</option>
+        </select>
+      </div>
+
+      <!-- subject_blocking.human_subject -->
+      <div class="field-group">
+        <label for="f-human-id">human_subject.id</label>
+        <input id="f-human-id" type="text" placeholder="human-1" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-type">human_subject.type</label>
+        <select id="f-human-type">
+          <option value="">—</option>
+          <option value="primary_subject">primary_subject</option>
+          <option value="secondary_subject">secondary_subject</option>
+          <option value="background_subject">background_subject</option>
+          <option value="object_proxy">object_proxy</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-role">human_subject.subject_role (multi)</label>
+        <select id="f-human-role" multiple size="5">
+          <option value="rifleman">rifleman</option>
+          <option value="squad_leader">squad_leader</option>
+          <option value="platoon_leader">platoon_leader</option>
+          <option value="jtac">jtac</option>
+          <option value="radio_operator">radio_operator</option>
+          <option value="fpv_drone_operator">fpv_drone_operator</option>
+          <option value="recon_marine">recon_marine</option>
+          <option value="force_recon">force_recon</option>
+          <option value="scout_sniper">scout_sniper</option>
+          <option value="laad_gunner">laad_gunner</option>
+          <option value="helicopter_crew">helicopter_crew</option>
+          <option value="artillery_crew">artillery_crew</option>
+          <option value="mortar_crew">mortar_crew</option>
+          <option value="combat_engineer">combat_engineer</option>
+          <option value="eod_technician">eod_technician</option>
+          <option value="deck_crew">deck_crew</option>
+          <option value="coxswain">coxswain</option>
+          <option value="air_traffic_controller">air_traffic_controller</option>
+          <option value="firefighter">firefighter</option>
+          <option value="incident_commander">incident_commander</option>
+          <option value="law_enforcement_officer">law_enforcement_officer</option>
+          <option value="federal_agent">federal_agent</option>
+          <option value="border_patrol_agent">border_patrol_agent</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-armor">human_subject.body_armor_state</label>
+        <select id="f-human-armor">
+          <option value="">—</option>
+          <option value="no_armor">no_armor</option>
+          <option value="soft_armor">soft_armor</option>
+          <option value="plate_carrier_light">plate_carrier_light</option>
+          <option value="plate_carrier_full">plate_carrier_full</option>
+          <option value="additional_side_plates">additional_side_plates</option>
+          <option value="ballistic_helmet">ballistic_helmet</option>
+        </select>
+      </div>
+
+      <!-- human_subject.description -->
+      <div class="field-group">
+        <label for="f-human-brief">human_subject.description.brief</label>
+        <input id="f-human-brief" type="text" placeholder="Short human subject description" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-lora">human_subject.description.lora_trigger_phrase_binding</label>
+        <select id="f-human-lora">
+          <option value="">—</option>
+          <option value="arhudfm_model_One_basic">arhudfm_model_One_basic</option>
+          <option value="arhudfm_model_One_kit">arhudfm_model_One_kit</option>
+          <option value="arhudfm_model_One_ballistic">arhudfm_model_One_ballistic</option>
+          <option value="arhudfm_model_One_total_kit">arhudfm_model_One_total_kit</option>
+          <option value="arhudfm_model_One_SBCA">arhudfm_model_One_SBCA</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-core">human_subject.description.core_identity_tokens (multi)</label>
+        <select id="f-human-core" multiple size="4">
+          <option value="marine_platoon_leader">marine_platoon_leader</option>
+          <option value="marine_squad_member">marine_squad_member</option>
+          <option value="marine_deck_crew_shooter">marine_deck_crew_shooter</option>
+          <option value="navy_deck_crew">navy_deck_crew</option>
+          <option value="urban_firefighter">urban_firefighter</option>
+          <option value="hotshot_firefighter">hotshot_firefighter</option>
+          <option value="border_patrol_officer">border_patrol_officer</option>
+          <option value="sheriff_deputy">sheriff_deputy</option>
+          <option value="federal_agent">federal_agent</option>
+          <option value="medical_service">medical_service</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-silhouette">human_subject.description.defining_silhouette</label>
+        <input id="f-human-silhouette" type="text" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-diff">human_subject.description.key_differentiators</label>
+        <input id="f-human-diff" type="text" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-headwear">human_subject.description.headwear (multi)</label>
+        <select id="f-human-headwear" multiple size="4">
+          <option value="helmet">helmet</option>
+          <option value="headset_arhudfm_model_One_type">headset_arhudfm_model_One_type</option>
+          <option value="cap">cap</option>
+          <option value="headset_with_boom_mic">headset_with_boom_mic</option>
+          <option value="flight_helmet">flight_helmet</option>
+          <option value="tactical_cap">tactical_cap</option>
+          <option value="bare_head">bare_head</option>
+          <option value="hood">hood</option>
+          <option value="balaclava">balaclava</option>
+          <option value="goggles">goggles</option>
+          <option value="night_vision_goggles">night_vision_goggles</option>
+          <option value="earmuffs">earmuffs</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-face-type">human_subject.description.face_type (multi)</label>
+        <select id="f-human-face-type" multiple size="4">
+          <option value="clean_shaven">clean_shaven</option>
+          <option value="stubbled">stubbled</option>
+          <option value="bearded">bearded</option>
+          <option value="masked">masked</option>
+          <option value="visored">visored</option>
+          <option value="visible_face">visible_face</option>
+          <option value="partial_face">partial_face</option>
+          <option value="obscured_face">obscured_face</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-wardrobe">human_subject.description.wardrobe (multi)</label>
+        <select id="f-human-wardrobe" multiple size="4">
+          <option value="flight_suit">flight_suit</option>
+          <option value="tactical_uniform">tactical_uniform</option>
+          <option value="combat_shirt">combat_shirt</option>
+          <option value="mechanic_coveralls">mechanic_coveralls</option>
+          <option value="naval_workwear">naval_workwear</option>
+          <option value="special_operations_kit">special_operations_kit</option>
+          <option value="high_vis_deck_gear">high_vis_deck_gear</option>
+          <option value="maintenance_uniform">maintenance_uniform</option>
+          <option value="civilian_technical_wear">civilian_technical_wear</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-wardrobe-material">human_subject.description.wardrobe_material (multi)</label>
+        <select id="f-human-wardrobe-material" multiple size="4">
+          <option value="cotton">cotton</option>
+          <option value="ripstop_nylon">ripstop_nylon</option>
+          <option value="cordura">cordura</option>
+          <option value="nomex">nomex</option>
+          <option value="kevlar_blend">kevlar_blend</option>
+          <option value="wool_blend">wool_blend</option>
+          <option value="softshell">softshell</option>
+          <option value="hardshell">hardshell</option>
+          <option value="leather">leather</option>
+          <option value="synthetic_blend">synthetic_blend</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-wardrobe-wear">human_subject.description.wardrobe_wear_state (multi)</label>
+        <select id="f-human-wardrobe-wear" multiple size="4">
+          <option value="brand_new">brand_new</option>
+          <option value="lightly_worn">lightly_worn</option>
+          <option value="field_worn">field_worn</option>
+          <option value="heavily_worn">heavily_worn</option>
+          <option value="stained">stained</option>
+          <option value="patched">patched</option>
+          <option value="scorched">scorched</option>
+          <option value="weathered">weathered</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-wardrobe-insignia">human_subject.description.wardrobe_insignia (multi)</label>
+        <select id="f-human-wardrobe-insignia" multiple size="4">
+          <option value="none">none</option>
+          <option value="usmc">usmc</option>
+          <option value="us_navy">us_navy</option>
+          <option value="us_air_force">us_air_force</option>
+          <option value="us_army">us_army</option>
+          <option value="uscg">uscg</option>
+          <option value="cbp">cbp</option>
+          <option value="police">police</option>
+          <option value="fbi">fbi</option>
+          <option value="dea">dea</option>
+          <option value="atf">atf</option>
+          <option value="fire_department">fire_department</option>
+          <option value="joint_task_force">joint_task_force</option>
+          <option value="special_operations">special_operations</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-loadout">human_subject.description.utility_loadout (multi)</label>
+        <select id="f-human-loadout" multiple size="4">
+          <option value="light_load">light_load</option>
+          <option value="standard_combat_load">standard_combat_load</option>
+          <option value="heavy_combat_load">heavy_combat_load</option>
+          <option value="recon_kit">recon_kit</option>
+          <option value="breacher_kit">breacher_kit</option>
+          <option value="medic_kit">medic_kit</option>
+          <option value="sniper_kit">sniper_kit</option>
+          <option value="aviator_kit">aviator_kit</option>
+          <option value="deck_crew_kit">deck_crew_kit</option>
+          <option value="eod_kit">eod_kit</option>
+          <option value="comms_specialist_kit">comms_specialist_kit</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-upper-body">human_subject.description.upper_body (multi)</label>
+        <select id="f-human-upper-body" multiple size="4">
+          <option value="none">none</option>
+          <option value="plate_carrier">plate_carrier</option>
+          <option value="chest_rig">chest_rig</option>
+          <option value="harness">harness</option>
+          <option value="jacket">jacket</option>
+          <option value="flight_vest">flight_vest</option>
+          <option value="radio_harness">radio_harness</option>
+          <option value="utility_vest">utility_vest</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-chest">human_subject.description.chest (multi)</label>
+        <select id="f-human-chest" multiple size="4">
+          <option value="call_sign_patch">call_sign_patch</option>
+          <option value="rank_insignia">rank_insignia</option>
+          <option value="name_tape">name_tape</option>
+          <option value="unit_patch">unit_patch</option>
+          <option value="gps_pouch">gps_pouch</option>
+          <option value="admin_pouch">admin_pouch</option>
+          <option value="radio_handset">radio_handset</option>
+          <option value="cables">cables</option>
+          <option value="sling">sling</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-back">human_subject.description.back_or_behind (multi)</label>
+        <select id="f-human-back" multiple size="4">
+          <option value="hydration_pack">hydration_pack</option>
+          <option value="comms_pack">comms_pack</option>
+          <option value="antenna_array">antenna_array</option>
+          <option value="cable_routing">cable_routing</option>
+          <option value="backpack">backpack</option>
+          <option value="mission_pack">mission_pack</option>
+          <option value="tool_roll">tool_roll</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-hands">human_subject.description.hands (multi)</label>
+        <select id="f-human-hands" multiple size="4">
+          <option value="gloves">gloves</option>
+          <option value="bare_hands">bare_hands</option>
+          <option value="flight_gloves">flight_gloves</option>
+          <option value="mechanic_gloves">mechanic_gloves</option>
+          <option value="watch">watch</option>
+          <option value="wrist_comms">wrist_comms</option>
+          <option value="tactical_gloves">tactical_gloves</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-legs">human_subject.description.legs (multi)</label>
+        <select id="f-human-legs" multiple size="4">
+          <option value="cargo_trousers">cargo_trousers</option>
+          <option value="flight_pants">flight_pants</option>
+          <option value="kneepads">kneepads</option>
+          <option value="deck_trousers">deck_trousers</option>
+          <option value="boots">boots</option>
+          <option value="harness_straps">harness_straps</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-held-object">human_subject.description.held_object (multi)</label>
+        <select id="f-human-held-object" multiple size="4">
+          <option value="tablet">tablet</option>
+          <option value="binoculars">binoculars</option>
+          <option value="radio">radio</option>
+          <option value="weapon">weapon</option>
+          <option value="flashlight">flashlight</option>
+          <option value="map">map</option>
+          <option value="tool">tool</option>
+          <option value="headset">headset</option>
+          <option value="controller">controller</option>
+          <option value="clipboard">clipboard</option>
+          <option value="wrench">wrench</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-primary-texture">human_subject.description.primary_texture_color_scheme</label>
+        <select id="f-human-primary-texture">
+          <option value="">—</option>
+          <option value="MCCUU_MARPAT_woodland_pattern_camouflage">MCCUU_MARPAT_woodland_pattern_camouflage</option>
+          <option value="MCCUU_MARPAT_desert_pattern_camouflage">MCCUU_MARPAT_desert_pattern_camouflage</option>
+          <option value="NWU_III_AOR_II_pattern_camouflage">NWU_III_AOR_II_pattern_camouflage</option>
+          <option value="NWU_II_AOR_I_pattern_camouflage">NWU_II_AOR_I_pattern_camouflage</option>
+          <option value="OCP_ACU_Scorpion_W2_woodland_pattern_camouflage">OCP_ACU_Scorpion_W2_woodland_pattern_camouflage</option>
+          <option value="OCP_ACU_Scorpion_W2_desert_pattern_camouflage">OCP_ACU_Scorpion_W2_desert_pattern_camouflage</option>
+          <option value="A2CU_arctic_pattern_camouflage">A2CU_arctic_pattern_camouflage</option>
+          <option value="Flecktarn_pattern_camouflage">Flecktarn_pattern_camouflage</option>
+          <option value="MultiTarn_pattern_camouflage">MultiTarn_pattern_camouflage</option>
+          <option value="Tropentarn_desert_pattern_camouflage">Tropentarn_desert_pattern_camouflage</option>
+          <option value="CCE_pattern_camouflage">CCE_pattern_camouflage</option>
+          <option value="CCE_blends_pattern_camouflage">CCE_blends_pattern_camouflage</option>
+          <option value="M05_woodland_digital_pattern_camouflage">M05_woodland_digital_pattern_camouflage</option>
+          <option value="M05_snowspot_pattern_camouflage">M05_snowspot_pattern_camouflage</option>
+          <option value="M05_desert_pattern_camouflage">M05_desert_pattern_camouflage</option>
+          <option value="MTP_Multi-Terrain_forest_pattern_camouflage">MTP_Multi-Terrain_forest_pattern_camouflage</option>
+          <option value="MTP_Multi-Terrain_desert_hybrid_pattern_camouflage">MTP_Multi-Terrain_desert_hybrid_pattern_camouflage</option>
+          <option value="IDF_solid_color_olive_drab_army">IDF_solid_color_olive_drab_army</option>
+          <option value="IDF_solid_color_blue_navy">IDF_solid_color_blue_navy</option>
+          <option value="IDF_solid_color_air_force">IDF_solid_color_air_force</option>
+          <option value="Multicam_pattern_camouflage">Multicam_pattern_camouflage</option>
+          <option value="dark_navy_blue_color">dark_navy_blue_color</option>
+          <option value="black_police_uniform_color">black_police_uniform_color</option>
+          <option value="sheriff_uniform_color">sheriff_uniform_color</option>
+          <option value="light_gray_color">light_gray_color</option>
+          <option value="light_blue_medical_uniform_color">light_blue_medical_uniform_color</option>
+          <option value="light_green_medical_uniform_color">light_green_medical_uniform_color</option>
+          <option value="yellow_and_dark_pink_emergency_uniform_color">yellow_and_dark_pink_emergency_uniform_color</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-pose">human_subject.description.pose</label>
+        <select id="f-human-pose">
+          <option value="">—</option>
+          <option value="standing_at_ease">standing_at_ease</option>
+          <option value="alert_stance">alert_stance</option>
+          <option value="crouched">crouched</option>
+          <option value="kneeling">kneeling</option>
+          <option value="seated">seated</option>
+          <option value="braced">braced</option>
+          <option value="leaning">leaning</option>
+          <option value="walking">walking</option>
+          <option value="running">running</option>
+          <option value="operating">operating</option>
+          <option value="pointing">pointing</option>
+          <option value="scanning">scanning</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-gaze">human_subject.description.gaze</label>
+        <select id="f-human-gaze">
+          <option value="">—</option>
+          <option value="direct_to_camera">direct_to_camera</option>
+          <option value="off_camera_left">off_camera_left</option>
+          <option value="off_camera_right">off_camera_right</option>
+          <option value="upward_glance">upward_glance</option>
+          <option value="downward_focus">downward_focus</option>
+          <option value="watchful_scan">watchful_scan</option>
+          <option value="fixed_on_subject">fixed_on_subject</option>
+          <option value="through_optics">through_optics</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-interaction">human_subject.description.interaction (multi)</label>
+        <select id="f-human-interaction" multiple size="4">
+          <option value="holding">holding</option>
+          <option value="adjusting">adjusting</option>
+          <option value="inspecting">inspecting</option>
+          <option value="operating">operating</option>
+          <option value="carrying">carrying</option>
+          <option value="supporting">supporting</option>
+          <option value="gesturing_toward">gesturing_toward</option>
+          <option value="communicating_with">communicating_with</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-light-interaction">human_subject.lighting_interaction (multi)</label>
+        <select id="f-human-light-interaction" multiple size="4">
+          <option value="soft_shadows">soft_shadows</option>
+          <option value="hard_shadows">hard_shadows</option>
+          <option value="specular_highlights">specular_highlights</option>
+          <option value="rim_highlights">rim_highlights</option>
+          <option value="subsurface_scattering">subsurface_scattering</option>
+          <option value="occlusion">occlusion</option>
+          <option value="reflections">reflections</option>
+          <option value="bounced_light">bounced_light</option>
+          <option value="glossy">glossy</option>
+          <option value="rim_edges">rim_edges</option>
+          <option value="silhouette">silhouette</option>
+          <option value="backlit_edges">backlit_edges</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-screen">human_subject.position.screen_position</label>
+        <select id="f-human-screen">
+          <option value="">—</option>
+          <option value="left_lower">left_lower</option>
+          <option value="left">left</option>
+          <option value="left_upper">left_upper</option>
+          <option value="center_lower">center_lower</option>
+          <option value="center">center</option>
+          <option value="center_upper">center_upper</option>
+          <option value="right_upper">right_upper</option>
+          <option value="right">right</option>
+          <option value="right_lower">right_lower</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-depth">human_subject.position.depth_plane</label>
+        <select id="f-human-depth">
+          <option value="">—</option>
+          <option value="foreground">foreground</option>
+          <option value="midground">midground</option>
+          <option value="background">background</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-cropping">human_subject.position.cropping</label>
+        <select id="f-human-cropping">
+          <option value="">—</option>
+          <option value="full_body">full_body</option>
+          <option value="three_quarter">three_quarter</option>
+          <option value="half_body">half_body</option>
+          <option value="quarter_body">quarter_body</option>
+          <option value="face_only">face_only</option>
+          <option value="head_only">head_only</option>
+          <option value="eyes_only">eyes_only</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-human-rotation">human_subject.position.rotation</label>
+        <select id="f-human-rotation">
+          <option value="">—</option>
+          <option value="0deg">0deg</option>
+          <option value="slight_left">slight_left</option>
+          <option value="slight_right">slight_right</option>
+          <option value="profile_left">profile_left</option>
+          <option value="profile_right">profile_right</option>
+          <option value="back_three_quarter_left">back_three_quarter_left</option>
+          <option value="back_three_quarter_right">back_three_quarter_right</option>
+        </select>
+      </div>
+
+      <!-- subject_blocking.non_human_subject -->
+      <div class="field-group">
+        <label for="f-nonhuman-id">non_human_subject.id</label>
+        <input id="f-nonhuman-id" type="text" placeholder="object-1" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-type">non_human_subject.type (multi)</label>
+        <select id="f-nonhuman-type" multiple size="4">
+          <option value="primary_object">primary_object</option>
+          <option value="secondary_object">secondary_object</option>
+          <option value="aircraft">aircraft</option>
+          <option value="prop">prop</option>
+          <option value="vehicle">vehicle</option>
+          <option value="device">device</option>
+          <option value="environment_asset">environment_asset</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-role">non_human_subject.subject_role (multi)</label>
+        <select id="f-nonhuman-role" multiple size="4">
+          <option value="military">military</option>
+          <option value="firefighting">firefighting</option>
+          <option value="C5ISR">C5ISR</option>
+          <option value="C2_relay">C2_relay</option>
+          <option value="rescue">rescue</option>
+          <option value="C-UAS">C-UAS</option>
+          <option value="ASW">ASW</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-brief">non_human_subject.description.brief</label>
+        <input id="f-nonhuman-brief" type="text" placeholder="Object description" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-lora">non_human_subject.description.lora_trigger_phrase_binding</label>
+        <select id="f-nonhuman-lora">
+          <option value="">—</option>
+          <option value="unmanned_airship_drone_model_M">unmanned_airship_drone_model_M</option>
+          <option value="unmanned_airship_drone_model_F">unmanned_airship_drone_model_F</option>
+          <option value="drone_hunter">drone_hunter</option>
+          <option value="drone_Lyutiy">drone_Lyutiy</option>
+          <option value="drone_Hermes">drone_Hermes</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-canonical">non_human_subject.description.canonical_object_identity (multi)</label>
+        <select id="f-nonhuman-canonical" multiple size="4">
+          <option value="tactical_airship_platform">tactical_airship_platform</option>
+          <option value="lighter_then_air_class_aircraft">lighter_then_air_class_aircraft</option>
+          <option value="rigid-wing_unmanned_aircraft">rigid-wing_unmanned_aircraft</option>
+          <option value="rotor-type_unmanned_aircraft">rotor-type_unmanned_aircraft</option>
+          <option value="unmanned_aerial_vehicle">unmanned_aerial_vehicle</option>
+          <option value="unmanned_surface_vehicle">unmanned_surface_vehicle</option>
+          <option value="unmanned_land_vehicle">unmanned_land_vehicle</option>
+          <option value="jet_fighter">jet_fighter</option>
+          <option value="helicopter">helicopter</option>
+          <option value="combat_light_armored_vehicle">combat_light_armored_vehicle</option>
+          <option value="heavy_armored_vehicle">heavy_armored_vehicle</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-key-markers">non_human_subject.description.key_visual_markers</label>
+        <input id="f-nonhuman-key-markers" type="text" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-ref-objects">non_human_subject.description.reference_objects</label>
+        <input id="f-nonhuman-ref-objects" type="text" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-config">non_human_subject.description.configuration (multi)</label>
+        <select id="f-nonhuman-config" multiple size="4">
+          <option value="assembled">assembled</option>
+          <option value="disassembled">disassembled</option>
+          <option value="deployed">deployed</option>
+          <option value="folded">folded</option>
+          <option value="stowed">stowed</option>
+          <option value="powered_on">powered_on</option>
+          <option value="powered_off">powered_off</option>
+          <option value="loaded">loaded</option>
+          <option value="unloaded">unloaded</option>
+          <option value="open">open</option>
+          <option value="closed">closed</option>
+          <option value="damaged">damaged</option>
+          <option value="clean">clean</option>
+          <option value="field_modified">field_modified</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-payload-config">non_human_subject.description.payload_configuration (multi)</label>
+        <select id="f-nonhuman-payload-config" multiple size="4">
+          <option value="none">none</option>
+          <option value="airborne_carrier_drone_launch_payload">airborne_carrier_drone_launch_payload</option>
+          <option value="airborne_firefighting_payload">airborne_firefighting_payload</option>
+          <option value="air_cargo_payload">air_cargo_payload</option>
+          <option value="aesa_radar_payload">aesa_radar_payload</option>
+          <option value="high_energy_laser_payload">high_energy_laser_payload</option>
+          <option value="high_performance_microwave_payload">high_performance_microwave_payload</option>
+          <option value="anti_submarine_warfare_package">anti_submarine_warfare_package</option>
+          <option value="eo_ir_turret_payload">eo_ir_turret_payload</option>
+          <option value="sigint_suite">sigint_suite</option>
+          <option value="loudspeaker_system">loudspeaker_system</option>
+          <option value="spotlight_system">spotlight_system</option>
+          <option value="rescue_gear">rescue_gear</option>
+          <option value="relay_comm_package">relay_comm_package</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-payload-lora">non_human_subject.description.payload_lora_trigger_phrase_binding (multi)</label>
+        <select id="f-nonhuman-payload-lora" multiple size="4">
+          <option value="ACSG_emals_catapult">ACSG_emals_catapult</option>
+          <option value="ACSG_arresting_gate">ACSG_arresting_gate</option>
+          <option value="AESA_model_M">AESA_model_M</option>
+          <option value="HPM_model_M">HPM_model_M</option>
+          <option value="HEL_model_M">HEL_model_M</option>
+          <option value="airship_drone_model_M_balloon_envelope">airship_drone_model_M_balloon_envelope</option>
+          <option value="airship_drone_model_F_balloon_envelope">airship_drone_model_F_balloon_envelope</option>
+          <option value="airship_drone_propeller_engine_group">airship_drone_propeller_engine_group</option>
+          <option value="airship_drone_gondola">airship_drone_gondola</option>
+          <option value="VTOL_drone_launch_pad">VTOL_drone_launch_pad</option>
+          <option value="single_airship_drone_propeller_engine">single_airship_drone_propeller_engine</option>
+          <option value="ACSG_emals_catapult_trolley">ACSG_emals_catapult_trolley</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-payload-details">non_human_subject.description.payload_details</label>
+        <input id="f-nonhuman-payload-details" type="text" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-payload-states">non_human_subject.description.payload_states</label>
+        <input id="f-nonhuman-payload-states" type="text" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-payload-notes">non_human_subject.description.payload_notes</label>
+        <input id="f-nonhuman-payload-notes" type="text" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-operational-mode">non_human_subject.description.operational_mode (multi)</label>
+        <select id="f-nonhuman-operational-mode" multiple size="4">
+          <option value="surveillance">surveillance</option>
+          <option value="target_tracking">target_tracking</option>
+          <option value="perimeter_patrol">perimeter_patrol</option>
+          <option value="airspace_monitoring">airspace_monitoring</option>
+          <option value="fire_mapping">fire_mapping</option>
+          <option value="fire_containment_rigid_coupling">fire_containment_rigid_coupling</option>
+          <option value="fire_suppression_run">fire_suppression_run</option>
+          <option value="search_and_rescue">search_and_rescue</option>
+          <option value="evacuation_support">evacuation_support</option>
+          <option value="logistics_resupply">logistics_resupply</option>
+          <option value="command_and_control_relay">command_and_control_relay</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-link-status">non_human_subject.description.link_status (multi)</label>
+        <select id="f-nonhuman-link-status" multiple size="4">
+          <option value="line_of_sight">line_of_sight</option>
+          <option value="beyond_line_of_sight">beyond_line_of_sight</option>
+          <option value="satellite_link">satellite_link</option>
+          <option value="relay_link">relay_link</option>
+          <option value="degraded_link">degraded_link</option>
+          <option value="lost_link">lost_link</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-interface-state">non_human_subject.description.interface_state (multi)</label>
+        <select id="f-nonhuman-interface-state" multiple size="4">
+          <option value="hud_off">hud_off</option>
+          <option value="hud_minimal">hud_minimal</option>
+          <option value="hud_tactical_overlay">hud_tactical_overlay</option>
+          <option value="hud_full_mission_data">hud_full_mission_data</option>
+          <option value="hud_alert_state">hud_alert_state</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-audio-state">non_human_subject.description.audio_state (multi)</label>
+        <select id="f-nonhuman-audio-state" multiple size="4">
+          <option value="silent">silent</option>
+          <option value="radio_chatter">radio_chatter</option>
+          <option value="alarm_tones">alarm_tones</option>
+          <option value="mission_briefing">mission_briefing</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-mounting">non_human_subject.description.mounting (multi)</label>
+        <select id="f-nonhuman-mounting" multiple size="4">
+          <option value="helmet_mounted">helmet_mounted</option>
+          <option value="headband_mounted">headband_mounted</option>
+          <option value="integrated_in_helmet">integrated_in_helmet</option>
+          <option value="standalone">standalone</option>
+          <option value="few_units_integrated">few_units_integrated</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-orientation">non_human_subject.description.orientation</label>
+        <select id="f-nonhuman-orientation">
+          <option value="">—</option>
+          <option value="front_view">front_view</option>
+          <option value="side_view">side_view</option>
+          <option value="rear_view">rear_view</option>
+          <option value="top_down">top_down</option>
+          <option value="three_quarter_front">three_quarter_front</option>
+          <option value="three_quarter_rear">three_quarter_rear</option>
+          <option value="left_profile">left_profile</option>
+          <option value="right_profile">right_profile</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-state">non_human_subject.description.state</label>
+        <select id="f-nonhuman-state">
+          <option value="">—</option>
+          <option value="idle">idle</option>
+          <option value="active">active</option>
+          <option value="in_motion">in_motion</option>
+          <option value="docked">docked</option>
+          <option value="airborne">airborne</option>
+          <option value="landed">landed</option>
+          <option value="parked">parked</option>
+          <option value="mounted">mounted</option>
+          <option value="suspended">suspended</option>
+          <option value="tethered">tethered</option>
+          <option value="operational">operational</option>
+          <option value="non_operational">non_operational</option>
+        </select>
+      </div>
+
+      <!-- non_human_subject.description.texture -->
+      <div class="field-group">
+        <label for="f-nonhuman-texture-color">non_human_subject.description.texture.color (multi)</label>
+        <select id="f-nonhuman-texture-color" multiple size="4">
+          <option value="default">default</option>
+          <option value="desert_tactical_primary_color">desert_tactical_primary_color</option>
+          <option value="light_gray_and_light_blue_camouflage_pattern">light_gray_and_light_blue_camouflage_pattern</option>
+          <option value="light_gray_and_light_blue">light_gray_and_light_blue</option>
+          <option value="yellow_and_dark_pink">yellow_and_dark_pink</option>
+          <option value="semi-transparent_light_gray">semi-transparent_light_gray</option>
+          <option value="solid_black_and_red_element">solid_black_and_red_element</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-texture-paint">non_human_subject.description.texture.paint (multi)</label>
+        <select id="f-nonhuman-texture-paint" multiple size="4">
+          <option value="matte">matte</option>
+          <option value="gloss">gloss</option>
+          <option value="satin">satin</option>
+          <option value="anodized">anodized</option>
+          <option value="painted">painted</option>
+          <option value="weathered">weathered</option>
+          <option value="corrosion-resistant">corrosion-resistant</option>
+          <option value="camouflage">camouflage</option>
+          <option value="non-reflective">non-reflective</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-texture-markings">non_human_subject.description.texture.markings (multi)</label>
+        <select id="f-nonhuman-texture-markings" multiple size="4">
+          <option value="serial_number">serial_number</option>
+          <option value="labels">labels</option>
+          <option value="unit_markings">unit_markings</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-texture-surface">non_human_subject.description.texture.surface (multi)</label>
+        <select id="f-nonhuman-texture-surface" multiple size="4">
+          <option value="smooth">smooth</option>
+          <option value="brushed">brushed</option>
+          <option value="ribbed">ribbed</option>
+          <option value="panelled">panelled</option>
+          <option value="composite">composite</option>
+          <option value="textile">textile</option>
+          <option value="rubberized">rubberized</option>
+          <option value="metallic">metallic</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-texture-roughness">non_human_subject.description.texture.roughness</label>
+        <select id="f-nonhuman-texture-roughness">
+          <option value="">—</option>
+          <option value="low">low</option>
+          <option value="medium">medium</option>
+          <option value="high">high</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-texture-dust">non_human_subject.description.texture.dust (multi)</label>
+        <select id="f-nonhuman-texture-dust" multiple size="4">
+          <option value="none">none</option>
+          <option value="light_dust">light_dust</option>
+          <option value="heavy_dust">heavy_dust</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-texture-dirt">non_human_subject.description.texture.dirt (multi)</label>
+        <select id="f-nonhuman-texture-dirt" multiple size="4">
+          <option value="none">none</option>
+          <option value="light_grime">light_grime</option>
+          <option value="mud_stains">mud_stains</option>
+          <option value="salt_residue">salt_residue</option>
+          <option value="grease_stains">grease_stains</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-texture-scratches">non_human_subject.description.texture.scratches (multi)</label>
+        <select id="f-nonhuman-texture-scratches" multiple size="4">
+          <option value="none">none</option>
+          <option value="minor_wear">minor_wear</option>
+          <option value="scuffed_edges">scuffed_edges</option>
+          <option value="chipped_paint">chipped_paint</option>
+          <option value="abrasion_marks">abrasion_marks</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-light-interaction">non_human_subject.lighting_interaction (multi)</label>
+        <select id="f-nonhuman-light-interaction" multiple size="4">
+          <option value="soft_shadows">soft_shadows</option>
+          <option value="hard_shadows">hard_shadows</option>
+          <option value="specular_highlights">specular_highlights</option>
+          <option value="rim_highlights">rim_highlights</option>
+          <option value="subsurface_scattering">subsurface_scattering</option>
+          <option value="occlusion">occlusion</option>
+          <option value="reflections">reflections</option>
+          <option value="bounced_light">bounced_light</option>
+          <option value="glossy">glossy</option>
+          <option value="rim_edges">rim_edges</option>
+          <option value="silhouette">silhouette</option>
+          <option value="backlit_edges">backlit_edges</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-screen">non_human_subject.position.screen_position</label>
+        <select id="f-nonhuman-screen">
+          <option value="">—</option>
+          <option value="left_lower">left_lower</option>
+          <option value="left">left</option>
+          <option value="left_upper">left_upper</option>
+          <option value="center_lower">center_lower</option>
+          <option value="center">center</option>
+          <option value="center_upper">center_upper</option>
+          <option value="right_upper">right_upper</option>
+          <option value="right">right</option>
+          <option value="right_lower">right_lower</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-depth">non_human_subject.position.depth_plane</label>
+        <select id="f-nonhuman-depth">
+          <option value="">—</option>
+          <option value="foreground">foreground</option>
+          <option value="midground">midground</option>
+          <option value="background">background</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-scale">non_human_subject.position.scale</label>
+        <input id="f-nonhuman-scale" type="number" step="0.1" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-cropping">non_human_subject.position.cropping</label>
+        <select id="f-nonhuman-cropping">
+          <option value="">—</option>
+          <option value="full_object">full_object</option>
+          <option value="partial_object">partial_object</option>
+          <option value="detailed_insert">detailed_insert</option>
+          <option value="edge_crop">edge_crop</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-nonhuman-rotation">non_human_subject.position.rotation</label>
+        <select id="f-nonhuman-rotation">
+          <option value="">—</option>
+          <option value="0deg">0deg</option>
+          <option value="slight_left">slight_left</option>
+          <option value="slight_right">slight_right</option>
+          <option value="profile_left">profile_left</option>
+          <option value="profile_right">profile_right</option>
+          <option value="back_three_quarter_left">back_three_quarter_left</option>
+          <option value="back_three_quarter_right">back_three_quarter_right</option>
+        </select>
+      </div>
+
+      <!-- subject_blocking.blocking & action -->
+      <div class="field-group">
+        <label for="f-blocking-id-list">blocking.id_list (comma-separated IDs)</label>
+        <input id="f-blocking-id-list" type="text" placeholder="human-1,object-1" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-blocking-interaction">blocking.blocking_interaction</label>
+        <select id="f-blocking-interaction">
+          <option value="">—</option>
+          <option value="solo">solo</option>
+          <option value="pair_interaction">pair_interaction</option>
+          <option value="team_cluster">team_cluster</option>
+          <option value="line_formation">line_formation</option>
+          <option value="column_formation">column_formation</option>
+          <option value="staggered_formation">staggered_formation</option>
+          <option value="perimeter">perimeter</option>
+          <option value="stack_on_entry">stack_on_entry</option>
+          <option value="fire_line">fire_line</option>
+          <option value="rescue_line">rescue_line</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-action-id-list">action.id_list (comma-separated IDs)</label>
+        <input id="f-action-id-list" type="text" placeholder="human-1,object-1" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-action-description">action.description</label>
+        <input id="f-action-description" type="text" placeholder="what is happening" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-action-state">action.state (multi)</label>
+        <select id="f-action-state" multiple size="5">
+          <option value="static">static</option>
+          <option value="subtle_motion">subtle_motion</option>
+          <option value="active_motion">active_motion</option>
+          <option value="tactical_pause">tactical_pause</option>
+          <option value="inspection">inspection</option>
+          <option value="launch_preparation">launch_preparation</option>
+          <option value="maintenance">maintenance</option>
+          <option value="patrol">patrol</option>
+          <option value="surveillance">surveillance</option>
+          <option value="communication">communication</option>
+          <option value="assembly">assembly</option>
+          <option value="disassembly">disassembly</option>
+          <option value="transit">transit</option>
+          <option value="engagement">engagement</option>
+          <option value="fire_suppression">fire_suppression</option>
+          <option value="rescue_extraction">rescue_extraction</option>
+          <option value="casualty_care">casualty_care</option>
+          <option value="cordon_and_control">cordon_and_control</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-movement-direction">action.movement_direction (multi)</label>
+        <select id="f-movement-direction" multiple size="4">
+          <option value="left_to_right">left_to_right</option>
+          <option value="right_to_left">right_to_left</option>
+          <option value="toward_camera">toward_camera</option>
+          <option value="away_from_camera">away_from_camera</option>
+          <option value="upward">upward</option>
+          <option value="downward">downward</option>
+          <option value="circular">circular</option>
+          <option value="diagonal">diagonal</option>
+          <option value="orbiting_target">orbiting_target</option>
+          <option value="zigzag">zigzag</option>
+          <option value="holding_position">holding_position</option>
+          <option value="none">none</option>
+        </select>
+      </div>
+
+      <!-- camera_grammar -->
+      <div class="field-group">
+        <label for="f-camera-view-position">camera_grammar.camera_view_position</label>
+        <select id="f-camera-view-position">
+          <option value="">—</option>
+          <option value="full_front">full_front</option>
+          <option value="quarter_turn_right">quarter_turn_right</option>
+          <option value="profile_right">profile_right</option>
+          <option value="three_quarter_front_right">three_quarter_front_right</option>
+          <option value="back_to_camera">back_to_camera</option>
+          <option value="three_quarter_front_left">three_quarter_front_left</option>
+          <option value="profile_left">profile_left</option>
+          <option value="quarter_turn_left">quarter_turn_left</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-camera-angle">camera_grammar.camera_angle</label>
+        <select id="f-camera-angle">
+          <option value="">—</option>
+          <option value="eye_level">eye_level</option>
+          <option value="high_angle">high_angle</option>
+          <option value="low_angle">low_angle</option>
+          <option value="bird_eye">bird_eye</option>
+          <option value="worm_eye">worm_eye</option>
+          <option value="dutch_angle">dutch_angle</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-camera-distance">camera_grammar.camera_distance_m</label>
+        <input id="f-camera-distance" type="number" step="0.1" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-camera-azimuth">camera_grammar.camera_azimuth_deg</label>
+        <input id="f-camera-azimuth" type="number" step="0.1" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-camera-inclination">camera_grammar.camera_inclination_deg</label>
+        <input id="f-camera-inclination" type="number" step="0.1" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-camera-twist">camera_grammar.camera_twist_deg</label>
+        <input id="f-camera-twist" type="number" step="0.1" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-camera-pivot">camera_grammar.camera_pivot</label>
+        <select id="f-camera-pivot">
+          <option value="">—</option>
+          <option value="object_center">object_center</option>
+          <option value="face_center">face_center</option>
+          <option value="chest_center">chest_center</option>
+          <option value="action_point">action_point</option>
+          <option value="product_center">product_center</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-focal-length">camera_grammar.focal_length</label>
+        <select id="f-focal-length">
+          <option value="">—</option>
+          <option value="18mm">18mm</option>
+          <option value="24mm">24mm</option>
+          <option value="35mm">35mm</option>
+          <option value="50mm">50mm</option>
+          <option value="85mm">85mm</option>
+          <option value="105mm">105mm</option>
+          <option value="135mm">135mm</option>
+          <option value="200mm">200mm</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-lens-objective">camera_grammar.lens_objective</label>
+        <select id="f-lens-objective">
+          <option value="">—</option>
+          <option value="portrait">portrait</option>
+          <option value="zoom">zoom</option>
+          <option value="anamorphic">anamorphic</option>
+          <option value="macro">macro</option>
+          <option value="aspherical_lens">aspherical_lens</option>
+          <option value="telephoto">telephoto</option>
+          <option value="wide_angle">wide_angle</option>
+          <option value="fisheye">fisheye</option>
+          <option value="tilt_shift">tilt_shift</option>
+          <option value="probe_lens">probe_lens</option>
+          <option value="vintage_lens">vintage_lens</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-sensor-look">camera_grammar.sensor_look</label>
+        <select id="f-sensor-look">
+          <option value="">—</option>
+          <option value="digital_sharp">digital_sharp</option>
+          <option value="cinematic_grain">cinematic_grain</option>
+          <option value="vintage_film">vintage_film</option>
+          <option value="large_format">large_format</option>
+          <option value="super_35">super_35</option>
+          <option value="technicolor">technicolor</option>
+          <option value="black_and_white">black_and_white</option>
+          <option value="bleach_bypass">bleach_bypass</option>
+          <option value="low_light_clean">low_light_clean</option>
+          <option value="vhs_lofi">vhs_lofi</option>
+          <option value="infrared">infrared</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-iso">camera_grammar.iso</label>
+        <select id="f-iso">
+          <option value="">—</option>
+          <option value="100">100</option>
+          <option value="200">200</option>
+          <option value="300">300</option>
+          <option value="400">400</option>
+          <option value="600">600</option>
+          <option value="800">800</option>
+          <option value="1000">1000</option>
+          <option value="1200">1200</option>
+          <option value="1400">1400</option>
+          <option value="1600">1600</option>
+          <option value="1800">1800</option>
+          <option value="2400">2400</option>
+          <option value="2800">2800</option>
+          <option value="3200">3200</option>
+          <option value="3600">3600</option>
+          <option value="4000">4000</option>
+          <option value="4600">4600</option>
+          <option value="5200">5200</option>
+          <option value="6400">6400</option>
+          <option value="7600">7600</option>
+          <option value="8800">8800</option>
+          <option value="9000">9000</option>
+          <option value="10000">10000</option>
+          <option value="12000">12000</option>
+          <option value="14000">14000</option>
+          <option value="16000">16000</option>
+          <option value="18000">18000</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-iris">camera_grammar.iris</label>
+        <select id="f-iris">
+          <option value="">—</option>
+          <option value="f/0.9">f/0.9</option>
+          <option value="f/1.0">f/1.0</option>
+          <option value="f/1.2">f/1.2</option>
+          <option value="f/1.4">f/1.4</option>
+          <option value="f/1.8">f/1.8</option>
+          <option value="f/2.0">f/2.0</option>
+          <option value="f/2.4">f/2.4</option>
+          <option value="f/2.8">f/2.8</option>
+          <option value="f/3.6">f/3.6</option>
+          <option value="f/4">f/4</option>
+          <option value="f/4.8">f/4.8</option>
+          <option value="f/5.6">f/5.6</option>
+          <option value="f/8">f/8</option>
+          <option value="f/11">f/11</option>
+          <option value="f/15">f/15</option>
+          <option value="f/18">f/18</option>
+          <option value="f/22">f/22</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-dof">camera_grammar.dof</label>
+        <select id="f-dof">
+          <option value="">—</option>
+          <option value="shallow">shallow</option>
+          <option value="medium">medium</option>
+          <option value="deep">deep</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-camera-movement-type">camera_grammar.camera_movement_type</label>
+        <select id="f-camera-movement-type">
+          <option value="">—</option>
+          <option value="locked_off">locked_off</option>
+          <option value="dolly_in">dolly_in</option>
+          <option value="dolly_out">dolly_out</option>
+          <option value="pan_left">pan_left</option>
+          <option value="pan_right">pan_right</option>
+          <option value="tilt_up">tilt_up</option>
+          <option value="tilt_down">tilt_down</option>
+          <option value="push_in">push_in</option>
+          <option value="pull_out">pull_out</option>
+          <option value="truck_left">truck_left</option>
+          <option value="truck_right">truck_right</option>
+          <option value="pedestal_up">pedestal_up</option>
+          <option value="pedestal_down">pedestal_down</option>
+          <option value="orbit">orbit</option>
+          <option value="handheld">handheld</option>
+          <option value="gimbal">gimbal</option>
+          <option value="crane">crane</option>
+          <option value="slider">slider</option>
+          <option value="parallax_move">parallax_move</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-sequence-frame">camera_grammar.sequence_frame_point</label>
+        <select id="f-sequence-frame">
+          <option value="">—</option>
+          <option value="opening">opening</option>
+          <option value="mid_sequence">mid_sequence</option>
+          <option value="closing">closing</option>
+          <option value="cutaway">cutaway</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-focus-behavior">camera_grammar.focus_behavior</label>
+        <select id="f-focus-behavior">
+          <option value="">—</option>
+          <option value="static_focus">static_focus</option>
+          <option value="rack_focus">rack_focus</option>
+          <option value="follow_focus">follow_focus</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-shutter-feel">camera_grammar.shutter_feel</label>
+        <select id="f-shutter-feel">
+          <option value="">—</option>
+          <option value="crisp_motion">crisp_motion</option>
+          <option value="slight_motion_blur">slight_motion_blur</option>
+          <option value="strong_motion_blur">strong_motion_blur</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-frame-rate-feel">camera_grammar.frame_rate_feel</label>
+        <select id="f-frame-rate-feel">
+          <option value="">—</option>
+          <option value="cinematic_24fps">cinematic_24fps</option>
+          <option value="video_30fps">video_30fps</option>
+          <option value="smooth_60fps">smooth_60fps</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-stabilization-style">camera_grammar.stabilization_style</label>
+        <select id="f-stabilization-style">
+          <option value="">—</option>
+          <option value="highly_stabilized">highly_stabilized</option>
+          <option value="moderately_stabilized">moderately_stabilized</option>
+          <option value="raw_handheld">raw_handheld</option>
+        </select>
+      </div>
+
+      <!-- lighting_grammar -->
+      <div class="field-group">
+        <label for="f-main-light">lighting_grammar.main</label>
+        <select id="f-main-light">
+          <option value="">—</option>
+          <option value="daylight">daylight</option>
+          <option value="soft_sunlight">soft_sunlight</option>
+          <option value="hard_sunlight">hard_sunlight</option>
+          <option value="key_light_softbox_left_45deg">key_light_softbox_left_45deg</option>
+          <option value="key_light_softbox_right_45deg">key_light_softbox_right_45deg</option>
+          <option value="top_light">top_light</option>
+          <option value="three_point_key_light">three_point_key_light</option>
+          <option value="practicals">practicals</option>
+          <option value="sunset_key">sunset_key</option>
+          <option value="moonlight_simulation">moonlight_simulation</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-time-of-day">lighting_grammar.time_of_day</label>
+        <select id="f-time-of-day">
+          <option value="">—</option>
+          <option value="golden_hour">golden_hour</option>
+          <option value="blue_hour">blue_hour</option>
+          <option value="noon">noon</option>
+          <option value="overcast_day">overcast_day</option>
+          <option value="dusk">dusk</option>
+          <option value="night">night</option>
+          <option value="pre_dawn">pre_dawn</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-weather">lighting_grammar.weather</label>
+        <select id="f-weather">
+          <option value="">—</option>
+          <option value="clear">clear</option>
+          <option value="overcast">overcast</option>
+          <option value="rainy">rainy</option>
+          <option value="snowing">snowing</option>
+          <option value="misty">misty</option>
+          <option value="smoky">smoky</option>
+          <option value="hazy">hazy</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-fill-intensity">lighting_grammar.fill.intensity</label>
+        <select id="f-fill-intensity">
+          <option value="">—</option>
+          <option value="none">none</option>
+          <option value="subtle">subtle</option>
+          <option value="moderate">moderate</option>
+          <option value="strong">strong</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-fill-direction">lighting_grammar.fill.direction</label>
+        <select id="f-fill-direction">
+          <option value="">—</option>
+          <option value="from_camera">from_camera</option>
+          <option value="from_left">from_left</option>
+          <option value="from_right">from_right</option>
+          <option value="from_above">from_above</option>
+          <option value="from_below">from_below</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-fill-ct">lighting_grammar.fill.color_temperature</label>
+        <select id="f-fill-ct">
+          <option value="">—</option>
+          <option value="3200K">3200K</option>
+          <option value="4300K">4300K</option>
+          <option value="5600K">5600K</option>
+          <option value="6500K">6500K</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-ambient-intensity">lighting_grammar.ambient.intensity</label>
+        <select id="f-ambient-intensity">
+          <option value="">—</option>
+          <option value="low_ambient">low_ambient</option>
+          <option value="medium_ambient">medium_ambient</option>
+          <option value="moderate">moderate</option>
+          <option value="high_ambient">high_ambient</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-ambient-ct">lighting_grammar.ambient.color_temperature</label>
+        <select id="f-ambient-ct">
+          <option value="">—</option>
+          <option value="3200K">3200K</option>
+          <option value="4300K">4300K</option>
+          <option value="5600K">5600K</option>
+          <option value="6500K">6500K</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-motivated-sources">lighting_grammar.motivated_sources (multi)</label>
+        <select id="f-motivated-sources" multiple size="6">
+          <option value="headlights">headlights</option>
+          <option value="window_light">window_light</option>
+          <option value="spotlights">spotlights</option>
+          <option value="deck_lights">deck_lights</option>
+          <option value="console_glow">console_glow</option>
+          <option value="fire_glow">fire_glow</option>
+          <option value="emergency_beacons">emergency_beacons</option>
+          <option value="street_lamps">street_lamps</option>
+          <option value="sun">sun</option>
+          <option value="moon">moon</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-highlights">lighting_grammar.highlights (multi)</label>
+        <select id="f-highlights" multiple size="4">
+          <option value="specular_on_metal">specular_on_metal</option>
+          <option value="specular_on_glass">specular_on_glass</option>
+          <option value="rim_on_edges">rim_on_edges</option>
+          <option value="glow_on_indicators">glow_on_indicators</option>
+          <option value="reflection_on_water">reflection_on_water</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-shadows">lighting_grammar.shadows (multi)</label>
+        <select id="f-shadows" multiple size="4">
+          <option value="soft_character_shadows">soft_character_shadows</option>
+          <option value="hard_character_shadows">hard_character_shadows</option>
+          <option value="vehicle_shadows">vehicle_shadows</option>
+          <option value="environment_occlusion">environment_occlusion</option>
+          <option value="high_contrast_shadows">high_contrast_shadows</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-effects">lighting_grammar.effects (multi)</label>
+        <select id="f-effects" multiple size="6">
+          <option value="clean_air">clean_air</option>
+          <option value="light_smoke">light_smoke</option>
+          <option value="heavy_smoke">heavy_smoke</option>
+          <option value="dust">dust</option>
+          <option value="fog">fog</option>
+          <option value="fire">fire</option>
+          <option value="sparks">sparks</option>
+          <option value="rain">rain</option>
+          <option value="snow">snow</option>
+          <option value="ember_particles">ember_particles</option>
+          <option value="lens_flares">lens_flares</option>
+          <option value="bloom">bloom</option>
+        </select>
+      </div>
+
+      <!-- background -->
+      <div class="field-group">
+        <label for="f-location-type">background.location_type</label>
+        <select id="f-location-type">
+          <option value="">—</option>
+          <option value="airfield">airfield</option>
+          <option value="flight_deck">flight_deck</option>
+          <option value="ship_deck">ship_deck</option>
+          <option value="hangar">hangar</option>
+          <option value="bridge">bridge</option>
+          <option value="command_center">command_center</option>
+          <option value="urban_street">urban_street</option>
+          <option value="forest">forest</option>
+          <option value="forest_edge">forest_edge</option>
+          <option value="burnt_forest">burnt_forest</option>
+          <option value="wildfire_perimeter">wildfire_perimeter</option>
+          <option value="wildland">wildland</option>
+          <option value="mountainous">mountainous</option>
+          <option value="coastal">coastal</option>
+          <option value="border_crossing">border_crossing</option>
+          <option value="border_zone">border_zone</option>
+          <option value="industrial_facility">industrial_facility</option>
+          <option value="warehouse">warehouse</option>
+          <option value="interior_room">interior_room</option>
+          <option value="training_range">training_range</option>
+          <option value="maintenance_bay">maintenance_bay</option>
+          <option value="vehicle_interior">vehicle_interior</option>
+          <option value="desert_outpost">desert_outpost</option>
+          <option value="residential_area">residential_area</option>
+          <option value="industrial_fire_site">industrial_fire_site</option>
+          <option value="disaster_zone">disaster_zone</option>
+          <option value="harbor">harbor</option>
+          <option value="port_facility">port_facility</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-environment-state">background.environment_state</label>
+        <select id="f-environment-state">
+          <option value="">—</option>
+          <option value="calm">calm</option>
+          <option value="operational_busy">operational_busy</option>
+          <option value="post_event_damage">post_event_damage</option>
+          <option value="under_construction">under_construction</option>
+          <option value="evacuation_in_progress">evacuation_in_progress</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-environment">background.environment (multi)</label>
+        <select id="f-environment" multiple size="6">
+          <option value="vehicles_present">vehicles_present</option>
+          <option value="aircraft_present">aircraft_present</option>
+          <option value="ships_present">ships_present</option>
+          <option value="civilian_population">civilian_population</option>
+          <option value="emergency_vehicles">emergency_vehicles</option>
+          <option value="smoke_plumes">smoke_plumes</option>
+          <option value="fire_zones">fire_zones</option>
+          <option value="damaged_infrastructure">damaged_infrastructure</option>
+          <option value="intact_infrastructure">intact_infrastructure</option>
+          <option value="temporary_structures">temporary_structures</option>
+          <option value="lighting_installations">lighting_installations</option>
+          <option value="clean_studio">clean_studio</option>
+          <option value="operational_environment">operational_environment</option>
+          <option value="military_base_environment">military_base_environment</option>
+          <option value="airbase_environment">airbase_environment</option>
+          <option value="field_environment">field_environment</option>
+          <option value="maritime_environment">maritime_environment</option>
+          <option value="airborne_environment">airborne_environment</option>
+          <option value="low_light_interior">low_light_interior</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-background-details">background.details (multi)</label>
+        <select id="f-background-details" multiple size="4">
+          <option value="runway_markings">runway_markings</option>
+          <option value="deck_markings">deck_markings</option>
+          <option value="control_tower">control_tower</option>
+          <option value="radar_masts">radar_masts</option>
+          <option value="communication_antennas">communication_antennas</option>
+          <option value="hangar_doors">hangar_doors</option>
+          <option value="shipping_containers">shipping_containers</option>
+          <option value="barriers">barriers</option>
+          <option value="fencing">fencing</option>
+          <option value="Hesco_barrier">Hesco_barrier</option>
+          <option value="signage">signage</option>
+          <option value="cables">cables</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-background-notice">background.notice</label>
+        <input id="f-background-notice" type="text" />
+      </div>
+
+      <!-- art_direction -->
+      <div class="field-group">
+        <label for="f-palette">art_direction.color_grading.palette</label>
+        <select id="f-palette">
+          <option value="">—</option>
+          <option value="neutral_realistic">neutral_realistic</option>
+          <option value="high_contrast">high_contrast</option>
+          <option value="cinematic_teal_orange">cinematic_teal_orange</option>
+          <option value="desaturated">desaturated</option>
+          <option value="warm">warm</option>
+          <option value="cool">cool</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-contrast">art_direction.color_grading.contrast</label>
+        <select id="f-contrast">
+          <option value="">—</option>
+          <option value="low">low</option>
+          <option value="medium">medium</option>
+          <option value="high">high</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-saturation">art_direction.color_grading.saturation</label>
+        <select id="f-saturation">
+          <option value="">—</option>
+          <option value="low">low</option>
+          <option value="medium">medium</option>
+          <option value="high">high</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-tone">art_direction.color_grading.tone</label>
+        <select id="f-tone">
+          <option value="">—</option>
+          <option value="neutral">neutral</option>
+          <option value="gritty">gritty</option>
+          <option value="polished">polished</option>
+          <option value="dramatic">dramatic</option>
+          <option value="heroic">heroic</option>
+          <option value="realistic">realistic</option>
+          <option value="clinical">clinical</option>
+          <option value="restrained">restrained</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-artistic-style">art_direction.style.artistic</label>
+        <select id="f-artistic-style">
+          <option value="">—</option>
+          <option value="hyper_realistic_product_photo">hyper_realistic_product_photo</option>
+          <option value="cinematic_still">cinematic_still</option>
+          <option value="editorial_photography">editorial_photography</option>
+          <option value="documentary_style">documentary_style</option>
+          <option value="military_commercial">military_commercial</option>
+          <option value="premium_tech_advertising">premium_tech_advertising</option>
+          <option value="tactile_hardware_showcase">tactile_hardware_showcase</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-quality">art_direction.style.quality</label>
+        <select id="f-quality">
+          <option value="">—</option>
+          <option value="preview">preview</option>
+          <option value="production">production</option>
+          <option value="final_promo">final_promo</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="f-style-effects">art_direction.style.effects (multi)</label>
+        <select id="f-style-effects" multiple size="4">
+          <option value="none">none</option>
+          <option value="high_dynamic_range">high_dynamic_range</option>
+          <option value="subtle_lens_flare">subtle_lens_flare</option>
+          <option value="anamorphic_bokeh">anamorphic_bokeh</option>
+          <option value="atmospheric_haze">atmospheric_haze</option>
+          <option value="volumetric_light">volumetric_light</option>
+          <option value="film_grain">film_grain</option>
+          <option value="sharp_microcontrast">sharp_microcontrast</option>
+          <option value="chromatic_aberration">chromatic_aberration</option>
+          <option value="vignette">vignette</option>
+        </select>
+      </div>
+
+      <!-- render_constraints -->
+      <div class="field-group">
+        <label for="f-cfg-scale">render_constraints.model_parameters.cfg_scale</label>
+        <input id="f-cfg-scale" type="number" step="0.1" placeholder="3.0" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-steps">render_constraints.model_parameters.steps</label>
+        <input id="f-steps" type="number" step="1" placeholder="20" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-seed">render_constraints.model_parameters.seed</label>
+        <input id="f-seed" type="number" step="1" placeholder="0" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-sampler">render_constraints.model_parameters.sampler</label>
+        <input id="f-sampler" type="text" placeholder="sampler_name" />
+      </div>
+
+      <div class="field-group">
+        <label for="f-precision">render_constraints.model_parameters.precision</label>
+        <select id="f-precision">
+          <option value="">—</option>
+          <option value="fp32">fp32</option>
+          <option value="fp16">fp16</option>
+          <option value="bf16">bf16</option>
+          <option value="fp8">fp8</option>
+          <option value="int8">int8</option>
+          <option value="nf4">nf4</option>
+          <option value="fp4">fp4</option>
+          <option value="gguf">gguf</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="right-pane">
+    <textarea id="output-json" placeholder="Exported JSON will appear here"></textarea>
+  </div>
+</main>
+
+<script type="module">
+  import { createJSONEditor } from '/vanilla-jsoneditor/standalone.js';
+
+  const statusEl = document.getElementById('status');
+  const outputTextarea = document.getElementById('output-json');
+  const downloadFilenameInput = document.getElementById('download-filename');
+
+  function setStatus(message, isError = false) {
+    statusEl.textContent = message || '';
+    statusEl.style.color = isError ? '#c00' : '#555';
+  }
+
+  let editor = null;
+  let currentContent = { json: {}, text: undefined };
+  let currentSchema = null;
+
+  editor = createJSONEditor({
+    target: document.getElementById('jsoneditor'),
+    props: {
+      content: currentContent,
+      mode: 'tree',
+      mainMenuBar: true,
+      navigationBar: true,
+      statusBar: true,
+      onChange: updatedContent => { currentContent = updatedContent; }
+    }
+  });
+
+  function getMultiSelectValues(selectEl) {
+    return Array.from(selectEl.selectedOptions).map(o => o.value).filter(v => v);
+  }
+  function setMultiSelectValues(selectEl, values) {
+    const vals = Array.isArray(values) ? values : [];
+    Array.from(selectEl.options).forEach(opt => {
+      opt.selected = vals.includes(opt.value);
+    });
+  }
+  function getSelectValue(id) {
+    const el = document.getElementById(id);
+    return el ? (el.value || undefined) : undefined;
+  }
+  function setSelectValue(id, value) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.value = value || '';
+  }
+  function getInputValue(id) {
+    const el = document.getElementById(id);
+    return el ? (el.value || undefined) : undefined;
+  }
+  function setInputValue(id, value) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.value = value ?? '';
+  }
+
+  function buildPatchFromForm() {
+    const now = new Date();
+    const date = now.toISOString().slice(0, 10);
+    const time = now.toTimeString().slice(0, 5);
+
+    const blockingIds = (getInputValue('f-blocking-id-list') || '')
+      .split(',').map(s => s.trim()).filter(Boolean);
+    const actionIds = (getInputValue('f-action-id-list') || '')
+      .split(',').map(s => s.trim()).filter(Boolean);
+
+    const patch = {
+      scene_intent: {
+        file_name: getInputValue('f-file-name') || 'production_roll_sceneXX_shotXX_takeXX_date',
+        date,
+        time,
+        production: getInputValue('f-production') || 'Episode name',
+        mood: getMultiSelectValues(document.getElementById('f-mood')),
+        panel_function: getSelectValue('f-panel-function'),
+        previous_scene_reference: getInputValue('f-prev-scene'),
+        next_scene_reference: getInputValue('f-next-scene'),
+        roll: getSelectValue('f-roll'),
+        scene: {
+          scene_number: getInputValue('f-scene-number') || '001',
+          scene_type: getSelectValue('f-scene-type'),
+          composition: getSelectValue('f-composition'),
+          framing: getSelectValue('f-framing'),
+          aspect_ratio: getSelectValue('f-aspect-ratio'),
+          resolution: getSelectValue('f-resolution')
+        },
+        shot: {
+          shot_number: getInputValue('f-shot-number') || '001',
+          shot_type: getMultiSelectValues(document.getElementById('f-shot-type')),
+          shot_size: getSelectValue('f-shot-size'),
+          lens_intent: getSelectValue('f-lens-intent')
+        },
+        take: {
+          take_number: getInputValue('f-take-number') || '001',
+          take_variant: getSelectValue('f-take-variant')
+        }
+      },
+
+      product_line_use_case: {
+        product_line: getMultiSelectValues(document.getElementById('f-product-line')),
+        product_configuration: getMultiSelectValues(document.getElementById('f-product-config'))
+      },
+
+      subject_blocking: {
+        human_subject: {
+          id: getInputValue('f-human-id'),
+          type: getSelectValue('f-human-type'),
+          subject_role: getMultiSelectValues(document.getElementById('f-human-role')),
+          body_armor_state: getSelectValue('f-human-armor'),
+          description: {
+            brief: getInputValue('f-human-brief'),
+            lora_trigger_phrase_binding: getSelectValue('f-human-lora'),
+            core_identity_tokens: getMultiSelectValues(document.getElementById('f-human-core')),
+            defining_silhouette: getInputValue('f-human-silhouette'),
+            key_differentiators: getInputValue('f-human-diff'),
+            headwear: getMultiSelectValues(document.getElementById('f-human-headwear')),
+            face_type: getMultiSelectValues(document.getElementById('f-human-face-type')),
+            wardrobe: getMultiSelectValues(document.getElementById('f-human-wardrobe')),
+            wardrobe_material: getMultiSelectValues(document.getElementById('f-human-wardrobe-material')),
+            wardrobe_wear_state: getMultiSelectValues(document.getElementById('f-human-wardrobe-wear')),
+            wardrobe_insignia: getMultiSelectValues(document.getElementById('f-human-wardrobe-insignia')),
+            utility_loadout: getMultiSelectValues(document.getElementById('f-human-loadout')),
+            upper_body: getMultiSelectValues(document.getElementById('f-human-upper-body')),
+            chest: getMultiSelectValues(document.getElementById('f-human-chest')),
+            back_or_behind: getMultiSelectValues(document.getElementById('f-human-back')),
+            hands: getMultiSelectValues(document.getElementById('f-human-hands')),
+            legs: getMultiSelectValues(document.getElementById('f-human-legs')),
+            held_object: getMultiSelectValues(document.getElementById('f-human-held-object')),
+            primary_texture_color_scheme: getSelectValue('f-human-primary-texture'),
+            pose: getSelectValue('f-human-pose'),
+            gaze: getSelectValue('f-human-gaze'),
+            interaction: getMultiSelectValues(document.getElementById('f-human-interaction'))
+          },
+          lighting_interaction: getMultiSelectValues(document.getElementById('f-human-light-interaction')),
+          position: {
+            screen_position: getSelectValue('f-human-screen'),
+            depth_plane: getSelectValue('f-human-depth'),
+            cropping: getSelectValue('f-human-cropping'),
+            rotation: getSelectValue('f-human-rotation')
+          }
+        },
+        non_human_subject: {
+          id: getInputValue('f-nonhuman-id'),
+          type: getMultiSelectValues(document.getElementById('f-nonhuman-type')),
+          subject_role: getMultiSelectValues(document.getElementById('f-nonhuman-role')),
+          description: {
+            brief: getInputValue('f-nonhuman-brief'),
+            lora_trigger_phrase_binding: getSelectValue('f-nonhuman-lora'),
+            canonical_object_identity: getMultiSelectValues(document.getElementById('f-nonhuman-canonical')),
+            key_visual_markers: getInputValue('f-nonhuman-key-markers'),
+            reference_objects: getInputValue('f-nonhuman-ref-objects'),
+            configuration: getMultiSelectValues(document.getElementById('f-nonhuman-config')),
+            payload_configuration: getMultiSelectValues(document.getElementById('f-nonhuman-payload-config')),
+            payload_lora_trigger_phrase_binding: getMultiSelectValues(document.getElementById('f-nonhuman-payload-lora')),
+            payload_details: getInputValue('f-nonhuman-payload-details'),
+            payload_states: getInputValue('f-nonhuman-payload-states'),
+            payload_notes: getInputValue('f-nonhuman-payload-notes'),
+            operational_mode: getMultiSelectValues(document.getElementById('f-nonhuman-operational-mode')),
+            link_status: getMultiSelectValues(document.getElementById('f-nonhuman-link-status')),
+            interface_state: getMultiSelectValues(document.getElementById('f-nonhuman-interface-state')),
+            audio_state: getMultiSelectValues(document.getElementById('f-nonhuman-audio-state')),
+            mounting: getMultiSelectValues(document.getElementById('f-nonhuman-mounting')),
+            orientation: getSelectValue('f-nonhuman-orientation'),
+            state: getSelectValue('f-nonhuman-state'),
+            texture: {
+              color: getMultiSelectValues(document.getElementById('f-nonhuman-texture-color')),
+              paint: getMultiSelectValues(document.getElementById('f-nonhuman-texture-paint')),
+              markings: getMultiSelectValues(document.getElementById('f-nonhuman-texture-markings')),
+              surface: getMultiSelectValues(document.getElementById('f-nonhuman-texture-surface')),
+              roughness: getSelectValue('f-nonhuman-texture-roughness'),
+              dust: getMultiSelectValues(document.getElementById('f-nonhuman-texture-dust')),
+              dirt: getMultiSelectValues(document.getElementById('f-nonhuman-texture-dirt')),
+              scratches: getMultiSelectValues(document.getElementById('f-nonhuman-texture-scratches'))
+            }
+          },
+          lighting_interaction: getMultiSelectValues(document.getElementById('f-nonhuman-light-interaction')),
+          position: {
+            screen_position: getSelectValue('f-nonhuman-screen'),
+            depth_plane: getSelectValue('f-nonhuman-depth'),
+            scale: (() => {
+              const v = getInputValue('f-nonhuman-scale');
+              return v ? Number(v) : undefined;
+            })(),
+            cropping: getSelectValue('f-nonhuman-cropping'),
+            rotation: getSelectValue('f-nonhuman-rotation')
+          }
+        },
+        blocking: {
+          id_list: blockingIds,
+          blocking_interaction: getSelectValue('f-blocking-interaction')
+        },
+        action: {
+          id_list: actionIds,
+          description: getInputValue('f-action-description'),
+          state: getMultiSelectValues(document.getElementById('f-action-state')),
+          movement_direction: getMultiSelectValues(document.getElementById('f-movement-direction'))
+        }
+      },
+
+      camera_grammar: {
+        camera_view_position: getSelectValue('f-camera-view-position'),
+        camera_angle: getSelectValue('f-camera-angle'),
+        camera_distance_m: (() => {
+          const v = getInputValue('f-camera-distance');
+          return v ? Number(v) : undefined;
+        })(),
+        camera_azimuth_deg: (() => {
+          const v = getInputValue('f-camera-azimuth');
+          return v ? Number(v) : undefined;
+        })(),
+        camera_inclination_deg: (() => {
+          const v = getInputValue('f-camera-inclination');
+          return v ? Number(v) : undefined;
+        })(),
+        camera_twist_deg: (() => {
+          const v = getInputValue('f-camera-twist');
+          return v ? Number(v) : undefined;
+        })(),
+        camera_pivot: getSelectValue('f-camera-pivot'),
+        focal_length: getSelectValue('f-focal-length'),
+        lens_objective: getSelectValue('f-lens-objective'),
+        sensor_look: getSelectValue('f-sensor-look'),
+        iso: getSelectValue('f-iso'),
+        iris: getSelectValue('f-iris'),
+        dof: getSelectValue('f-dof'),
+        camera_movement_type: getSelectValue('f-camera-movement-type'),
+        sequence_frame_point: getSelectValue('f-sequence-frame'),
+        focus_behavior: getSelectValue('f-focus-behavior'),
+        shutter_feel: getSelectValue('f-shutter-feel'),
+        frame_rate_feel: getSelectValue('f-frame-rate-feel'),
+        stabilization_style: getSelectValue('f-stabilization-style')
+      },
+
+      lighting_grammar: {
+        main: getSelectValue('f-main-light'),
+        time_of_day: getSelectValue('f-time-of-day'),
+        weather: getSelectValue('f-weather'),
+        fill: {
+          intensity: getSelectValue('f-fill-intensity'),
+          direction: getSelectValue('f-fill-direction'),
+          color_temperature: getSelectValue('f-fill-ct')
+        },
+        ambient: {
+          intensity: getSelectValue('f-ambient-intensity'),
+          color_temperature: getSelectValue('f-ambient-ct')
+        },
+        motivated_sources: getMultiSelectValues(document.getElementById('f-motivated-sources')),
+        highlights: getMultiSelectValues(document.getElementById('f-highlights')),
+        shadows: getMultiSelectValues(document.getElementById('f-shadows')),
+        effects: getMultiSelectValues(document.getElementById('f-effects'))
+      },
+
+      background: {
+        location_type: getSelectValue('f-location-type'),
+        environment_state: getSelectValue('f-environment-state'),
+        environment: getMultiSelectValues(document.getElementById('f-environment')),
+        details: getMultiSelectValues(document.getElementById('f-background-details')),
+        notice: getInputValue('f-background-notice')
+      },
+
+      art_direction: {
+        color_grading: {
+          palette: getSelectValue('f-palette'),
+          contrast: getSelectValue('f-contrast'),
+          saturation: getSelectValue('f-saturation'),
+          tone: getSelectValue('f-tone')
+        },
+        style: {
+          artistic: getSelectValue('f-artistic-style'),
+          quality: getSelectValue('f-quality'),
+          effects: getMultiSelectValues(document.getElementById('f-style-effects'))
+        }
+      },
+
+      render_constraints: {
+        model_parameters: {
+          cfg_scale: (() => {
+            const v = getInputValue('f-cfg-scale');
+            return v ? Number(v) : undefined;
+          })(),
+          steps: (() => {
+            const v = getInputValue('f-steps');
+            return v ? Number(v) : undefined;
+          })(),
+          seed: (() => {
+            const v = getInputValue('f-seed');
+            return v ? Number(v) : undefined;
+          })(),
+          sampler: getInputValue('f-sampler'),
+          precision: getSelectValue('f-precision')
+        }
+      }
+    };
+
+    function clean(obj) {
+      if (Array.isArray(obj)) {
+        const arr = obj.map(clean).filter(v => v !== undefined && v !== null);
+        return arr.length ? arr : undefined;
+      }
+      if (obj && typeof obj === 'object') {
+        const out = {};
+        for (const [key, value] of Object.entries(obj)) {
+          const v = clean(value);
+          if (v !== undefined && v !== null && !(Array.isArray(v) && v.length === 0)) {
+            out[key] = v;
+          }
+        }
+        return Object.keys(out).length ? out : undefined;
+      }
+      return obj;
+    }
+
+    return clean(patch) || {};
+  }
+
+  function syncFormToEditor() {
+    const content = editor.get();
+    let currentJson;
+    if (content.json && typeof content.json === 'object') {
+      currentJson = content.json;
+    } else if (content.text) {
+      try {
+        currentJson = JSON.parse(content.text);
+      } catch {
+        currentJson = {};
+      }
+    } else {
+      currentJson = {};
+    }
+
+    const patch = buildPatchFromForm();
+    const nextJson = { ...currentJson };
+
+    function mergeDeep(base, update) {
+      if (!update || typeof update !== 'object') return base;
+      const result = { ...base };
+      for (const [key, val] of Object.entries(update)) {
+        if (val && typeof val === 'object' && !Array.isArray(val)) {
+          result[key] = mergeDeep(base[key] || {}, val);
+        } else {
+          result[key] = val;
+        }
+      }
+      return result;
+    }
+
+    nextJson.scene_intent = mergeDeep(currentJson.scene_intent || {}, patch.scene_intent || {});
+    nextJson.product_line_use_case = mergeDeep(currentJson.product_line_use_case || {}, patch.product_line_use_case || {});
+    nextJson.subject_blocking = mergeDeep(currentJson.subject_blocking || {}, patch.subject_blocking || {});
+    nextJson.camera_grammar = mergeDeep(currentJson.camera_grammar || {}, patch.camera_grammar || {});
+    nextJson.lighting_grammar = mergeDeep(currentJson.lighting_grammar || {}, patch.lighting_grammar || {});
+    nextJson.background = mergeDeep(currentJson.background || {}, patch.background || {});
+    nextJson.art_direction = mergeDeep(currentJson.art_direction || {}, patch.art_direction || {});
+    nextJson.render_constraints = mergeDeep(currentJson.render_constraints || {}, patch.render_constraints || {});
+
+    editor.updateProps({
+      schema: currentSchema || undefined,
+      content: { json: nextJson, text: undefined }
+    });
+    currentContent = { json: nextJson, text: undefined };
+    setStatus('Form patched into editor');
+  }
+
+  function syncEditorToForm() {
+    const content = editor.get();
+    const json = content.json || {};
+
+    const si = json.scene_intent || {};
+    const scene = si.scene || {};
+    const shot = si.shot || {};
+    const take = si.take || {};
+    const plu = json.product_line_use_case || {};
+    const sb = json.subject_blocking || {};
+    const human = sb.human_subject || {};
+    const hDesc = human.description || {};
+    const hPos = human.position || {};
+    const nonhuman = sb.non_human_subject || {};
+    const nDesc = nonhuman.description || {};
+    const nTex = nDesc.texture || {};
+    const nPos = nonhuman.position || {};
+    const block = sb.blocking || {};
+    const act = sb.action || {};
+    const cg = json.camera_grammar || {};
+    const lg = json.lighting_grammar || {};
+    const fill = lg.fill || {};
+    const ambient = lg.ambient || {};
+    const bg = json.background || {};
+    const ad = json.art_direction || {};
+    const cg2 = ad.color_grading || {};
+    const style = ad.style || {};
+    const rc = (json.render_constraints || {}).model_parameters || {};
+
+    setInputValue('f-file-name', si.file_name);
+    setInputValue('f-production', si.production);
+    setMultiSelectValues(document.getElementById('f-mood'), si.mood);
+    setSelectValue('f-panel-function', si.panel_function);
+    setInputValue('f-prev-scene', si.previous_scene_reference);
+    setInputValue('f-next-scene', si.next_scene_reference);
+    setSelectValue('f-roll', si.roll);
+
+    setInputValue('f-scene-number', scene.scene_number);
+    setSelectValue('f-scene-type', scene.scene_type);
+    setSelectValue('f-composition', scene.composition);
+    setSelectValue('f-framing', scene.framing);
+    setSelectValue('f-aspect-ratio', scene.aspect_ratio);
+    setSelectValue('f-resolution', scene.resolution);
+
+    setInputValue('f-shot-number', shot.shot_number);
+    setMultiSelectValues(document.getElementById('f-shot-type'), shot.shot_type);
+    setSelectValue('f-shot-size', shot.shot_size);
+    setSelectValue('f-lens-intent', shot.lens_intent);
+
+    setInputValue('f-take-number', take.take_number);
+    setSelectValue('f-take-variant', take.take_variant);
+
+    setMultiSelectValues(document.getElementById('f-product-line'), plu.product_line);
+    setMultiSelectValues(document.getElementById('f-product-config'), plu.product_configuration);
+
+    setInputValue('f-human-id', human.id);
+    setSelectValue('f-human-type', human.type);
+    setMultiSelectValues(document.getElementById('f-human-role'), human.subject_role);
+    setSelectValue('f-human-armor', human.body_armor_state);
+    setInputValue('f-human-brief', hDesc.brief);
+    setSelectValue('f-human-lora', hDesc.lora_trigger_phrase_binding);
+    setMultiSelectValues(document.getElementById('f-human-core'), hDesc.core_identity_tokens);
+    setInputValue('f-human-silhouette', hDesc.defining_silhouette);
+    setInputValue('f-human-diff', hDesc.key_differentiators);
+    setMultiSelectValues(document.getElementById('f-human-headwear'), hDesc.headwear);
+    setMultiSelectValues(document.getElementById('f-human-face-type'), hDesc.face_type);
+    setMultiSelectValues(document.getElementById('f-human-wardrobe'), hDesc.wardrobe);
+    setMultiSelectValues(document.getElementById('f-human-wardrobe-material'), hDesc.wardrobe_material);
+    setMultiSelectValues(document.getElementById('f-human-wardrobe-wear'), hDesc.wardrobe_wear_state);
+    setMultiSelectValues(document.getElementById('f-human-wardrobe-insignia'), hDesc.wardrobe_insignia);
+    setMultiSelectValues(document.getElementById('f-human-loadout'), hDesc.utility_loadout);
+    setMultiSelectValues(document.getElementById('f-human-upper-body'), hDesc.upper_body);
+    setMultiSelectValues(document.getElementById('f-human-chest'), hDesc.chest);
+    setMultiSelectValues(document.getElementById('f-human-back'), hDesc.back_or_behind);
+    setMultiSelectValues(document.getElementById('f-human-hands'), hDesc.hands);
+    setMultiSelectValues(document.getElementById('f-human-legs'), hDesc.legs);
+    setMultiSelectValues(document.getElementById('f-human-held-object'), hDesc.held_object);
+    setSelectValue('f-human-primary-texture', hDesc.primary_texture_color_scheme);
+    setSelectValue('f-human-pose', hDesc.pose);
+    setSelectValue('f-human-gaze', hDesc.gaze);
+    setMultiSelectValues(document.getElementById('f-human-interaction'), hDesc.interaction);
+    setMultiSelectValues(document.getElementById('f-human-light-interaction'), human.lighting_interaction);
+    setSelectValue('f-human-screen', hPos.screen_position);
+    setSelectValue('f-human-depth', hPos.depth_plane);
+    setSelectValue('f-human-cropping', hPos.cropping);
+    setSelectValue('f-human-rotation', hPos.rotation);
+
+    setInputValue('f-nonhuman-id', nonhuman.id);
+    setMultiSelectValues(document.getElementById('f-nonhuman-type'), nonhuman.type);
+    setMultiSelectValues(document.getElementById('f-nonhuman-role'), nonhuman.subject_role);
+    setInputValue('f-nonhuman-brief', nDesc.brief);
+    setSelectValue('f-nonhuman-lora', nDesc.lora_trigger_phrase_binding);
+    setMultiSelectValues(document.getElementById('f-nonhuman-canonical'), nDesc.canonical_object_identity);
+    setInputValue('f-nonhuman-key-markers', nDesc.key_visual_markers);
+    setInputValue('f-nonhuman-ref-objects', nDesc.reference_objects);
+    setMultiSelectValues(document.getElementById('f-nonhuman-config'), nDesc.configuration);
+    setMultiSelectValues(document.getElementById('f-nonhuman-payload-config'), nDesc.payload_configuration);
+    setMultiSelectValues(document.getElementById('f-nonhuman-payload-lora'), nDesc.payload_lora_trigger_phrase_binding);
+    setInputValue('f-nonhuman-payload-details', nDesc.payload_details);
+    setInputValue('f-nonhuman-payload-states', nDesc.payload_states);
+    setInputValue('f-nonhuman-payload-notes', nDesc.payload_notes);
+    setMultiSelectValues(document.getElementById('f-nonhuman-operational-mode'), nDesc.operational_mode);
+    setMultiSelectValues(document.getElementById('f-nonhuman-link-status'), nDesc.link_status);
+    setMultiSelectValues(document.getElementById('f-nonhuman-interface-state'), nDesc.interface_state);
+    setMultiSelectValues(document.getElementById('f-nonhuman-audio-state'), nDesc.audio_state);
+    setMultiSelectValues(document.getElementById('f-nonhuman-mounting'), nDesc.mounting);
+    setSelectValue('f-nonhuman-orientation', nDesc.orientation);
+    setSelectValue('f-nonhuman-state', nDesc.state);
+    setMultiSelectValues(document.getElementById('f-nonhuman-texture-color'), nTex.color);
+    setMultiSelectValues(document.getElementById('f-nonhuman-texture-paint'), nTex.paint);
+    setMultiSelectValues(document.getElementById('f-nonhuman-texture-markings'), nTex.markings);
+    setMultiSelectValues(document.getElementById('f-nonhuman-texture-surface'), nTex.surface);
+    setSelectValue('f-nonhuman-texture-roughness', nTex.roughness);
+    setMultiSelectValues(document.getElementById('f-nonhuman-texture-dust'), nTex.dust);
+    setMultiSelectValues(document.getElementById('f-nonhuman-texture-dirt'), nTex.dirt);
+    setMultiSelectValues(document.getElementById('f-nonhuman-texture-scratches'), nTex.scratches);
+    setMultiSelectValues(document.getElementById('f-nonhuman-light-interaction'), nonhuman.lighting_interaction);
+    setSelectValue('f-nonhuman-screen', nPos.screen_position);
+    setSelectValue('f-nonhuman-depth', nPos.depth_plane);
+    setInputValue('f-nonhuman-scale', nPos.scale);
+    setSelectValue('f-nonhuman-cropping', nPos.cropping);
+    setSelectValue('f-nonhuman-rotation', nPos.rotation);
+
+    setInputValue('f-blocking-id-list', (block.id_list || []).join(','));
+    setSelectValue('f-blocking-interaction', block.blocking_interaction);
+
+    setInputValue('f-action-id-list', (act.id_list || []).join(','));
+    setInputValue('f-action-description', act.description);
+    setMultiSelectValues(document.getElementById('f-action-state'), act.state);
+    setMultiSelectValues(document.getElementById('f-movement-direction'), act.movement_direction);
+
+    setSelectValue('f-camera-view-position', cg.camera_view_position);
+    setSelectValue('f-camera-angle', cg.camera_angle);
+    setInputValue('f-camera-distance', cg.camera_distance_m);
+    setInputValue('f-camera-azimuth', cg.camera_azimuth_deg);
+    setInputValue('f-camera-inclination', cg.camera_inclination_deg);
+    setInputValue('f-camera-twist', cg.camera_twist_deg);
+    setSelectValue('f-camera-pivot', cg.camera_pivot);
+    setSelectValue('f-focal-length', cg.focal_length);
+    setSelectValue('f-lens-objective', cg.lens_objective);
+    setSelectValue('f-sensor-look', cg.sensor_look);
+    setSelectValue('f-iso', cg.iso);
+    setSelectValue('f-iris', cg.iris);
+    setSelectValue('f-dof', cg.dof);
+    setSelectValue('f-camera-movement-type', cg.camera_movement_type);
+    setSelectValue('f-sequence-frame', cg.sequence_frame_point);
+    setSelectValue('f-focus-behavior', cg.focus_behavior);
+    setSelectValue('f-shutter-feel', cg.shutter_feel);
+    setSelectValue('f-frame-rate-feel', cg.frame_rate_feel);
+    setSelectValue('f-stabilization-style', cg.stabilization_style);
+
+    setSelectValue('f-main-light', lg.main);
+    setSelectValue('f-time-of-day', lg.time_of_day);
+    setSelectValue('f-weather', lg.weather);
+    setSelectValue('f-fill-intensity', fill.intensity);
+    setSelectValue('f-fill-direction', fill.direction);
+    setSelectValue('f-fill-ct', fill.color_temperature);
+    setSelectValue('f-ambient-intensity', ambient.intensity);
+    setSelectValue('f-ambient-ct', ambient.color_temperature);
+    setMultiSelectValues(document.getElementById('f-motivated-sources'), lg.motivated_sources);
+    setMultiSelectValues(document.getElementById('f-highlights'), lg.highlights);
+    setMultiSelectValues(document.getElementById('f-shadows'), lg.shadows);
+    setMultiSelectValues(document.getElementById('f-effects'), lg.effects);
+
+    setSelectValue('f-location-type', bg.location_type);
+    setSelectValue('f-environment-state', bg.environment_state);
+    setMultiSelectValues(document.getElementById('f-environment'), bg.environment);
+    setMultiSelectValues(document.getElementById('f-background-details'), bg.details);
+    setInputValue('f-background-notice', bg.notice);
+
+    setSelectValue('f-palette', cg2.palette);
+    setSelectValue('f-contrast', cg2.contrast);
+    setSelectValue('f-saturation', cg2.saturation);
+    setSelectValue('f-tone', cg2.tone);
+    setSelectValue('f-artistic-style', style.artistic);
+    setSelectValue('f-quality', style.quality);
+    setMultiSelectValues(document.getElementById('f-style-effects'), style.effects);
+
+    setInputValue('f-cfg-scale', rc.cfg_scale);
+    setInputValue('f-steps', rc.steps);
+    setInputValue('f-seed', rc.seed);
+    setInputValue('f-sampler', rc.sampler);
+    setSelectValue('f-precision', rc.precision);
+  }
+
+  async function loadSchema() {
+    const select = document.getElementById('schema-select');
+    const schemaPath = select.value;
+    if (!schemaPath) {
+      setStatus('No schema selected', true);
+      return;
+    }
+    try {
+      setStatus('Loading schema...');
+      const response = await fetch(schemaPath, { cache: 'no-store' });
+      if (!response.ok) {
+        throw new Error('HTTP ' + response.status + ' ' + response.statusText);
+      }
+      const schema = await response.json();
+      currentSchema = schema;
+      editor.updateProps({
+        schema: currentSchema,
+        content: currentContent
+      });
+      syncFormToEditor();
+      setStatus('Schema loaded: ' + schemaPath);
+    } catch (err) {
+      console.error('Error loading schema', err);
+      setStatus('Error loading schema: ' + err.message, true);
+    }
+  }
+
+  function exportJson() {
+    try {
+      const content = editor.get();
+      const json = content.json ?? (content.text ? JSON.parse(content.text) : {});
+      const jsonText = JSON.stringify(json, null, 2);
+      outputTextarea.value = jsonText;
+      setStatus('JSON exported');
+    } catch (err) {
+      console.error('Error exporting JSON', err);
+      setStatus('Error exporting JSON: ' + err.message, true);
+    }
+  }
+
+  function downloadJson() {
+    try {
+      const content = editor.get();
+      const json = content.json ?? (content.text ? JSON.parse(content.text) : {});
+      const jsonText = JSON.stringify(json, null, 2);
+      const blob = new Blob([jsonText], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+
+      let filename = downloadFilenameInput.value.trim();
+      if (!filename) filename = 'scene_prompt.json';
+      if (!filename.toLowerCase().endsWith('.json')) {
+        filename += '.json';
+      }
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      setStatus('JSON downloaded as ' + filename);
+    } catch (err) {
+      console.error('Error downloading JSON', err);
+      setStatus('Error downloading JSON: ' + err.message, true);
+    }
+  }
+
+  function loadJsonFromFile() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json,.json';
+    input.addEventListener('change', () => {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = reader.result;
+          const json = JSON.parse(text);
+          editor.updateProps({
+            schema: currentSchema || undefined,
+            content: { json, text: undefined }
+          });
+          currentContent = { json, text: undefined };
+          syncEditorToForm();
+          setStatus('JSON loaded from file: ' + file.name);
+        } catch (err) {
+          console.error('Error parsing JSON file', err);
+          setStatus('Error parsing JSON file: ' + err.message, true);
+        }
+      };
+      reader.readAsText(file);
+    });
+    input.click();
+  }
+
+  document.getElementById('btn-load-schema').addEventListener('click', loadSchema);
+  document.getElementById('btn-export-json').addEventListener('click', exportJson);
+  document.getElementById('btn-download-json').addEventListener('click', downloadJson);
+  document.getElementById('btn-load-json').addEventListener('click', loadJsonFromFile);
+
+  const formIds = [
+    'f-file-name','f-production','f-mood','f-panel-function','f-prev-scene','f-next-scene','f-roll',
+    'f-scene-number','f-scene-type','f-composition','f-framing','f-aspect-ratio','f-resolution',
+    'f-shot-number','f-shot-type','f-shot-size','f-lens-intent',
+    'f-take-number','f-take-variant',
+    'f-product-line','f-product-config',
+    'f-human-id','f-human-type','f-human-role','f-human-armor',
+    'f-human-brief','f-human-lora','f-human-core','f-human-silhouette','f-human-diff',
+    'f-human-headwear','f-human-face-type','f-human-wardrobe','f-human-wardrobe-material',
+    'f-human-wardrobe-wear','f-human-wardrobe-insignia','f-human-loadout',
+    'f-human-upper-body','f-human-chest','f-human-back','f-human-hands','f-human-legs',
+    'f-human-held-object','f-human-primary-texture','f-human-pose','f-human-gaze',
+    'f-human-interaction','f-human-light-interaction',
+    'f-human-screen','f-human-depth','f-human-cropping','f-human-rotation',
+    'f-nonhuman-id','f-nonhuman-type','f-nonhuman-role',
+    'f-nonhuman-brief','f-nonhuman-lora',
+    'f-nonhuman-canonical','f-nonhuman-key-markers','f-nonhuman-ref-objects',
+    'f-nonhuman-config','f-nonhuman-payload-config','f-nonhuman-payload-lora',
+    'f-nonhuman-payload-details','f-nonhuman-payload-states','f-nonhuman-payload-notes',
+    'f-nonhuman-operational-mode','f-nonhuman-link-status','f-nonhuman-interface-state',
+    'f-nonhuman-audio-state','f-nonhuman-mounting','f-nonhuman-orientation','f-nonhuman-state',
+    'f-nonhuman-texture-color','f-nonhuman-texture-paint','f-nonhuman-texture-markings',
+    'f-nonhuman-texture-surface','f-nonhuman-texture-roughness',
+    'f-nonhuman-texture-dust','f-nonhuman-texture-dirt','f-nonhuman-texture-scratches',
+    'f-nonhuman-light-interaction',
+    'f-nonhuman-screen','f-nonhuman-depth','f-nonhuman-scale','f-nonhuman-cropping','f-nonhuman-rotation',
+    'f-blocking-id-list','f-blocking-interaction',
+    'f-action-id-list','f-action-description','f-action-state','f-movement-direction',
+    'f-camera-view-position','f-camera-angle','f-camera-distance','f-camera-azimuth',
+    'f-camera-inclination','f-camera-twist','f-camera-pivot','f-focal-length',
+    'f-lens-objective','f-sensor-look','f-iso','f-iris','f-dof','f-camera-movement-type',
+    'f-sequence-frame','f-focus-behavior','f-shutter-feel','f-frame-rate-feel','f-stabilization-style',
+    'f-main-light','f-time-of-day','f-weather',
+    'f-fill-intensity','f-fill-direction','f-fill-ct',
+    'f-ambient-intensity','f-ambient-ct',
+    'f-motivated-sources','f-highlights','f-shadows','f-effects',
+    'f-location-type','f-environment-state','f-environment',
+    'f-background-details','f-background-notice',
+    'f-palette','f-contrast','f-saturation','f-tone',
+    'f-artistic-style','f-quality','f-style-effects',
+    'f-cfg-scale','f-steps','f-seed','f-sampler','f-precision'
+  ];
+
+  formIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const eventName = el.tagName === 'INPUT' ? 'input' : 'change';
+    el.addEventListener(eventName, syncFormToEditor);
+  });
+
+  syncEditorToForm();
+</script>
+</body>
+</html>

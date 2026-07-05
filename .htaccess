@@ -1,0 +1,8 @@
+RewriteEngine on
+RewriteCond %{HTTP_HOST} ^json.furtherium.com$ [NC,OR]
+RewriteCond %{HTTP_HOST} ^www.json.furtherium.com$
+#RewriteCond %{REQUEST_URI} !/$
+#RewriteRule (.*) /index.html [L]
+
+#RewriteCond %{REQUEST_URI} !folder/
+#RewriteRule (.*) /folder/$1 [L]

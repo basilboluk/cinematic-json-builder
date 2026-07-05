@@ -1,0 +1,715 @@
+! TXT For edit:
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Cinematic Prompt Builder – vanilla-jsoneditor</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 8px 12px;
+      border-bottom: 1px solid #ddd;
+      background: #f8f8f8;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    #left-pane {
+      flex: 2;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #ddd;
+    }
+
+    #jsoneditor {
+      flex: 1;
+      min-height: 0;
+    }
+
+    #form-panel {
+      padding: 8px 12px;
+      border-top: 1px solid #ddd;
+      background: #fafafa;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      align-items: flex-end;
+      max-height: 220px;      /* ограничение высоты */
+      overflow-y: auto;       /* прокрутка только формы */
+    }
+
+    #right-pane {
+      flex: 1;
+      min-width: 0;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #output-json {
+      flex: 1;
+      width: 100%;
+      resize: none;
+      font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 180px;
+      max-width: 260px;
+      font-size: 12px;
+    }
+
+    .field-group label {
+      margin-bottom: 2px;
+    }
+
+    .field-group input,
+    .field-group select,
+    .field-group textarea {
+      font-size: 12px;
+      padding: 3px 5px;
+    }
+
+    button {
+      padding: 4px 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    select,
+    input[type="text"] {
+      padding: 3px 6px;
+      font-size: 13px;
+    }
+
+    #status {
+      font-size: 12px;
+      color: #555;
+      margin-left: auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="toolbar-row">
+      <label for="schema-select">Schema:</label>
+      <select id="schema-select">
+        <option value="">— select schema —</option>
+        <option value="schemas/schema-test.json">Schema Test</option>
+      </select>
+      <button id="btn-load-schema">Load schema</button>
+
+      <button id="btn-load-json">Load JSON (file)</button>
+      <button id="btn-export-json">Export JSON</button>
+
+      <label for="download-filename">File name:</label>
+      <input id="download-filename" type="text" value="scene_prompt.json" size="48">
+      <button id="btn-download-json">Download JSON</button>
+
+      <span id="status"></span>
+    </div>
+  </header>
+
+  <main>
+    <div id="left-pane">
+      <div id="jsoneditor"></div>
+
+      <!-- Панель быстрых полей по схеме -->
+      <div id="form-panel">
+        <!-- SCENE_INTENT -->
+        <div class="field-group">
+          <label for="f-production">Production</label>
+          <input id="f-production" type="text" placeholder="use_case_name">
+        </div>
+
+        <div class="field-group">
+          <label for="f-mood">Mood (multi)</label>
+          <select id="f-mood" multiple size="4">
+            <option value="calm">calm</option>
+            <option value="heightened_alert">heightened_alert</option>
+            <option value="tense">tense</option>
+            <option value="chaotic">chaotic</option>
+            <option value="procedural">procedural</option>
+            <option value="focused">focused</option>
+            <option value="urgent">urgent</option>
+            <option value="high_risk">high_risk</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="f-panel-function">Panel function</label>
+          <select id="f-panel-function">
+            <option value="">—</option>
+            <option value="establishing_panel">establishing_panel</option>
+            <option value="action_beat">action_beat</option>
+            <option value="reaction_beat">reaction_beat</option>
+            <option value="transition_panel">transition_panel</option>
+            <option value="climax_panel">climax_panel</option>
+            <option value="resolution_panel">resolution_panel</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="f-roll">Roll / model</label>
+          <select id="f-roll">
+            <option value="">—</option>
+            <option value="flux1-dev">flux1-dev</option>
+            <option value="flux2">flux2</option>
+            <option value="z-image-turbo">z-image-turbo</option>
+            <option value="qwen-image">qwen-image</option>
+          </select>
+        </div>
+
+        <!-- SCENE -->
+        <div class="field-group">
+          <label for="f-scene-type">Scene type</label>
+          <select id="f-scene-type">
+            <option value="">—</option>
+            <option value="studio_product_photography">studio_product_photography</option>
+            <option value="cinematic_interior">cinematic_interior</option>
+            <option value="cinematic_exterior">cinematic_exterior</option>
+            <option value="tactical_field_setup">tactical_field_setup</option>
+            <option value="hangar_deck_ops">hangar_deck_ops</option>
+            <option value="bridge_ops">bridge_ops</option>
+            <option value="command_center">command_center</option>
+            <option value="airfield_ops">airfield_ops</option>
+            <option value="maritime_ops">maritime_ops</option>
+            <option value="border_patrol">border_patrol</option>
+            <option value="night_operation">night_operation</option>
+            <option value="in-transit">in-transit</option>
+            <option value="maintenance_bay">maintenance_bay</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="f-composition">Composition</label>
+          <select id="f-composition">
+            <option value="">—</option>
+            <option value="rule_of_thirds">rule_of_thirds</option>
+            <option value="centered_symmetry">centered_symmetry</option>
+            <option value="leading_lines">leading_lines</option>
+            <option value="diagonal_composition">diagonal_composition</option>
+            <option value="layered_depth">layered_depth</option>
+            <option value="foreground_interruption">foreground_interruption</option>
+            <option value="over_the_shoulder">over_the_shoulder</option>
+            <option value="profile_balance">profile_balance</option>
+            <option value="hero_shot">hero_shot</option>
+            <option value="group_blocking">group_blocking</option>
+            <option value="negative_space">negative_space</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="f-framing">Framing</label>
+          <select id="f-framing">
+            <option value="">—</option>
+            <option value="wide_shot">wide_shot</option>
+            <option value="medium_wide">medium_wide</option>
+            <option value="medium_shot">medium_shot</option>
+            <option value="medium_close_up">medium_close_up</option>
+            <option value="close_up">close_up</option>
+            <option value="extreme_close_up">extreme_close_up</option>
+            <option value="insert_shot">insert_shot</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="f-aspect-ratio">Aspect ratio</label>
+          <select id="f-aspect-ratio">
+            <option value="">—</option>
+            <option value="16:9">16:9</option>
+            <option value="2.39:1">2.39:1</option>
+            <option value="4:3">4:3</option>
+            <option value="1:1">1:1</option>
+            <option value="9:16">9:16</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="f-resolution">Base resolution</label>
+          <select id="f-resolution">
+            <option value="">—</option>
+            <option value="1280x720">1280x720</option>
+            <option value="1920x1080">1920x1080</option>
+            <option value="3840x2160">3840x2160</option>
+          </select>
+        </div>
+
+        <!-- CAMERA GRAMMAR (selected subset) -->
+        <div class="field-group">
+          <label for="f-camera-angle">Camera angle</label>
+          <select id="f-camera-angle">
+            <option value="">—</option>
+            <option value="eye_level">eye_level</option>
+            <option value="high_angle">high_angle</option>
+            <option value="low_angle">low_angle</option>
+            <option value="bird_eye">bird_eye</option>
+            <option value="worm_eye">worm_eye</option>
+            <option value="dutch_angle">dutch_angle</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="f-focal-length">Focal length</label>
+          <select id="f-focal-length">
+            <option value="">—</option>
+            <option value="24mm">24mm</option>
+            <option value="35mm">35mm</option>
+            <option value="50mm">50mm</option>
+            <option value="85mm">85mm</option>
+            <option value="105mm">105mm</option>
+            <option value="135mm">135mm</option>
+            <option value="200mm">200mm</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="f-dof">Depth of field</label>
+          <select id="f-dof">
+            <option value="">—</option>
+            <option value="shallow">shallow</option>
+            <option value="medium">medium</option>
+            <option value="deep">deep</option>
+          </select>
+        </div>
+
+        <!-- LIGHTING GRAMMAR (main.type) -->
+        <div class="field-group">
+          <label for="f-main-light">Main light</label>
+          <select id="f-main-light">
+            <option value="">—</option>
+            <option value="daylight">daylight</option>
+            <option value="soft_sunlight">soft_sunlight</option>
+            <option value="hard_sunlight">hard_sunlight</option>
+            <option value="key_light_softbox_left_45deg">key_light_softbox_left_45deg</option>
+            <option value="top_light">top_light</option>
+            <option value="three_point_key_light">three_point_key_light</option>
+            <option value="practicals">practicals</option>
+            <option value="sunset_key">sunset_key</option>
+            <option value="moonlight_simulation">moonlight_simulation</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="right-pane">
+      <label for="output-json">Exported JSON:</label>
+      <textarea id="output-json" placeholder="Exported JSON will appear here"></textarea>
+    </div>
+  </main>
+
+  <script type="module">
+    import { createJSONEditor } from '/vanilla-jsoneditor/standalone.js';
+
+    const statusEl = document.getElementById('status');
+    const outputTextarea = document.getElementById('output-json');
+    const downloadFilenameInput = document.getElementById('download-filename');
+
+    function setStatus(message, isError = false) {
+      statusEl.textContent = message || '';
+      statusEl.style.color = isError ? '#c00' : '#555';
+    }
+
+    let editor = null;
+    let currentContent = {
+      json: {},
+      text: undefined
+    };
+    let currentSchema = null;
+    let currentSchemaPath = null;
+
+    // Инициализация редактора
+    editor = createJSONEditor({
+      target: document.getElementById('jsoneditor'),
+      props: {
+        content: currentContent,
+        mode: 'tree',
+        mainMenuBar: true,
+        navigationBar: true,
+        statusBar: true,
+        onChange: (updatedContent) => {
+          currentContent = updatedContent;
+        }
+      }
+    });
+
+    // Helpers для мультиселектов
+    function getMultiSelectValues(selectEl) {
+      return Array.from(selectEl.selectedOptions).map(o => o.value).filter(v => v);
+    }
+
+    function setMultiSelectValues(selectEl, values) {
+      Array.from(selectEl.options).forEach(opt => {
+        opt.selected = values && values.includes(opt.value);
+      });
+    }
+
+    // Сбор фрагментов для патча из формы
+    function buildPatchFromForm() {
+      const now = new Date();
+      const date = now.toISOString().slice(0, 10);
+      const time = now.toTimeString().slice(0, 5);
+
+      const production = document.getElementById('f-production').value || 'use_case_name';
+      const mood = getMultiSelectValues(document.getElementById('f-mood'));
+      const panelFunction = document.getElementById('f-panel-function').value || undefined;
+      const roll = document.getElementById('f-roll').value || undefined;
+
+      const sceneType = document.getElementById('f-scene-type').value || undefined;
+      const composition = document.getElementById('f-composition').value || undefined;
+      const framing = document.getElementById('f-framing').value || undefined;
+      const aspectRatio = document.getElementById('f-aspect-ratio').value || undefined;
+      const baseResolution = document.getElementById('f-resolution').value || undefined;
+
+      const cameraAngle = document.getElementById('f-camera-angle').value || undefined;
+      const focalLength = document.getElementById('f-focal-length').value || undefined;
+      const dof = document.getElementById('f-dof').value || undefined;
+
+      const mainLight = document.getElementById('f-main-light').value || undefined;
+
+      const patch = {
+        scene_intent: {
+          file_name: 'production_roll_sceneXX_shotXX_takeXX_date',
+          date,
+          time,
+          production,
+          mood: mood.length ? mood : undefined,
+          panel_function: panelFunction,
+          roll,
+          scene: {
+            scene_number: 'XXX',
+            scene_type: sceneType,
+            composition,
+            framing,
+            aspect_ratio: aspectRatio,
+            resolution: baseResolution
+          },
+          shot: {
+            shot_number: 'XXX',
+            shot_type: 'action_shot',
+            shot_size: 'medium_wide',
+            lens_intent: 'natural_perspective'
+          },
+          take: {
+            take_number: 'XXX',
+            take_variant: 'clean_take'
+          }
+        },
+        camera_grammar: {
+          view_position: 'full_front',
+          camera_angle: cameraAngle,
+          pivot: 'object_center',
+          focal_length: focalLength,
+          objective: 'prime',
+          sensor_look: 'full_frame',
+          iso: '800',
+          iris: 'f/2.8',
+          dof,
+          camera_movement_type: 'static',
+          sequence_frame_point: 'start',
+          focus_behavior: 'locked_focus',
+          shutter_feel: 'cinematic_motion_blur',
+          frame_rate_feel: 'cinematic_24p',
+          stabilization_style: 'locked_off'
+        },
+        lighting_grammar: {
+          main: {
+            type: mainLight,
+            time_of_day: 'overcast_day',
+            weather: 'overcast',
+            atmospheric_medium: 'light_smoke',
+            intensity_overall: 'mid_key',
+            highlights: ['soft_wraparound_highlights'],
+            shadows: ['soft_shadows']
+          }
+        },
+        render_constraints: {
+          model_parameters: {
+            cfg: '3',
+            steps: '20',
+            seed: 0,
+            resolution: baseResolution || '3840x2160',
+            sampler: 'default',
+            negative_prompt: 'none',
+            precision: 'standard'
+          }
+        }
+      };
+
+      function clean(obj) {
+        if (Array.isArray(obj)) {
+          return obj
+            .map(clean)
+            .filter(v => v !== undefined && v !== null);
+        }
+        if (obj && typeof obj === 'object') {
+          const out = {};
+          for (const [key, value] of Object.entries(obj)) {
+            const v = clean(value);
+            if (v !== undefined && v !== null &&
+                !(Array.isArray(v) && v.length === 0)) {
+              out[key] = v;
+            }
+          }
+          return out;
+        }
+        return obj;
+      }
+
+      return clean(patch);
+    }
+
+    // Синхронизация формы -> патч текущего JSON
+    function syncFormToEditor() {
+      const content = editor.get();
+      const currentJson = content.json ?? (content.text ? JSON.parse(content.text) : {}) || {};
+
+      const patch = buildPatchFromForm();
+      const nextJson = { ...currentJson };
+
+      // scene_intent (+ scene/shot/take)
+      if (patch.scene_intent) {
+        const existingSceneIntent = currentJson.scene_intent || {};
+        nextJson.scene_intent = {
+          ...existingSceneIntent,
+          ...patch.scene_intent,
+          scene: {
+            ...(existingSceneIntent.scene || {}),
+            ...(patch.scene_intent.scene || {})
+          },
+          shot: {
+            ...(existingSceneIntent.shot || {}),
+            ...(patch.scene_intent.shot || {})
+          },
+          take: {
+            ...(existingSceneIntent.take || {}),
+            ...(patch.scene_intent.take || {})
+          }
+        };
+      }
+
+      // camera_grammar
+      if (patch.camera_grammar) {
+        nextJson.camera_grammar = {
+          ...(currentJson.camera_grammar || {}),
+          ...patch.camera_grammar
+        };
+      }
+
+      // lighting_grammar.main
+      if (patch.lighting_grammar && patch.lighting_grammar.main) {
+        const existingLighting = currentJson.lighting_grammar || {};
+        nextJson.lighting_grammar = {
+          ...existingLighting,
+          main: {
+            ...(existingLighting.main || {}),
+            ...patch.lighting_grammar.main
+          }
+        };
+      }
+
+      // render_constraints.model_parameters
+      if (patch.render_constraints && patch.render_constraints.model_parameters) {
+        const existingRender = currentJson.render_constraints || {};
+        nextJson.render_constraints = {
+          ...existingRender,
+          model_parameters: {
+            ...(existingRender.model_parameters || {}),
+            ...patch.render_constraints.model_parameters
+          }
+        };
+      }
+
+      editor.updateProps({
+        schema: currentSchema || undefined,
+        content: {
+          json: nextJson,
+          text: undefined
+        }
+      });
+
+      currentContent = { json: nextJson, text: undefined };
+      setStatus('Form patched into editor');
+    }
+
+    // Загрузка схемы
+    async function loadSchema() {
+      const select = document.getElementById('schema-select');
+      const schemaPath = select.value;
+
+      if (!schemaPath) {
+        setStatus('No schema selected', true);
+        return;
+      }
+
+      try {
+        setStatus('Loading schema...');
+        const response = await fetch(schemaPath, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status + ' ' + response.statusText);
+        }
+        const schema = await response.json();
+        currentSchema = schema;
+        currentSchemaPath = schemaPath;
+
+        syncFormToEditor();
+
+        setStatus('Schema loaded: ' + schemaPath);
+      } catch (err) {
+        console.error('Error loading schema', err);
+        setStatus('Error loading schema: ' + err.message, true);
+      }
+    }
+
+    // Export JSON -> textarea
+    function exportJson() {
+      try {
+        const content = editor.get();
+        const json = content.json ?? (content.text ? JSON.parse(content.text) : {});
+        const jsonText = JSON.stringify(json, null, 2);
+        outputTextarea.value = jsonText;
+        setStatus('JSON exported');
+      } catch (err) {
+        console.error('Error exporting JSON', err);
+        setStatus('Error exporting JSON: ' + err.message, true);
+      }
+    }
+
+    // Download JSON (с именем файла)
+    function downloadJson() {
+      try {
+        const content = editor.get();
+        const json = content.json ?? (content.text ? JSON.parse(content.text) : {});
+        const jsonText = JSON.stringify(json, null, 2);
+        const blob = new Blob([jsonText], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+
+        let filename = downloadFilenameInput.value.trim();
+        if (!filename) filename = 'scene_prompt.json';
+        if (!filename.toLowerCase().endsWith('.json')) {
+          filename += '.json';
+        }
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        URL.revokeObjectURL(url);
+        setStatus('JSON downloaded as ' + filename);
+      } catch (err) {
+        console.error('Error downloading JSON', err);
+        setStatus('Error downloading JSON: ' + err.message, true);
+      }
+    }
+
+    // Загрузка JSON из файла
+    function loadJsonFromFile() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'application/json,.json';
+
+      input.addEventListener('change', () => {
+        const file = input.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const text = reader.result;
+            const json = JSON.parse(text);
+
+            editor.updateProps({
+              schema: currentSchema || undefined,
+              content: {
+                json,
+                text: undefined
+              }
+            });
+
+            currentContent = { json, text: undefined };
+            setStatus('JSON loaded from file: ' + file.name);
+          } catch (err) {
+            console.error('Error parsing JSON file', err);
+            setStatus('Error parsing JSON file: ' + err.message, true);
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      input.click();
+    }
+
+    // Привязка кнопок
+    document.getElementById('btn-load-schema')
+      .addEventListener('click', loadSchema);
+
+    document.getElementById('btn-export-json')
+      .addEventListener('click', exportJson);
+
+    document.getElementById('btn-download-json')
+      .addEventListener('click', downloadJson);
+
+    document.getElementById('btn-load-json')
+      .addEventListener('click', loadJsonFromFile);
+
+    // Привязка формы
+    document.getElementById('f-production')
+      .addEventListener('input', syncFormToEditor);
+    document.getElementById('f-mood')
+      .addEventListener('change', syncFormToEditor);
+    document.getElementById('f-panel-function')
+      .addEventListener('change', syncFormToEditor);
+    document.getElementById('f-roll')
+      .addEventListener('change', syncFormToEditor);
+    document.getElementById('f-scene-type')
+      .addEventListener('change', syncFormToEditor);
+    document.getElementById('f-composition')
+      .addEventListener('change', syncFormToEditor);
+    document.getElementById('f-framing')
+      .addEventListener('change', syncFormToEditor);
+    document.getElementById('f-aspect-ratio')
+      .addEventListener('change', syncFormToEditor);
+    document.getElementById('f-resolution')
+      .addEventListener('change', syncFormToEditor);
+    document.getElementById('f-camera-angle')
+      .addEventListener('change', syncFormToEditor);
+    document.getElementById('f-focal-length')
+      .addEventListener('change', syncFormToEditor);
+    document.getElementById('f-dof')
+      .addEventListener('change', syncFormToEditor);
+    document.getElementById('f-main-light')
+      .addEventListener('change', syncFormToEditor);
+  </script>
+</body>
+</html>
